@@ -9,11 +9,12 @@ type Props = {
   tradeLabel: string;
   cityLabel: string;
   defaultCity: string;
+  workTypes: string[];
 };
 
-export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity }: Props) {
+export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, workTypes }: Props) {
   const [description, setDescription] = useState("");
-  const [workType, setWorkType] = useState("Rénovation complète");
+  const [workType, setWorkType] = useState(workTypes[0] ?? "Rénovation complète");
   const [surface, setSurface] = useState("");
   const [numberOfRooms, setNumberOfRooms] = useState("");
   const [budget, setBudget] = useState("5 000 € – 20 000 €");
@@ -65,7 +66,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity }: Pr
       setSubmitting(true);
       try {
         let descToSend = description;
-        if (workType === "Rénovation complète" && (surface || numberOfRooms)) {
+        if ((workType === "Rénovation complète" || workType === "Rénovation partielle" || workType === "Rénovation lourde") && (surface || numberOfRooms)) {
           const parts: string[] = [];
           if (surface) parts.push(`Surface du logement : ${surface} m²`);
           if (numberOfRooms) parts.push(`Nombre de pièces : ${numberOfRooms}`);
@@ -107,7 +108,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity }: Pr
 
   const hasCoreInfos = description.trim().length > 0 && email.trim().length > 0 && (cityLabel || location.trim().length > 0);
 
-  const isRénovationGlobale = workType === "Rénovation complète";
+  const isRénovationGlobale = ["Rénovation complète", "Rénovation partielle", "Rénovation lourde", "Rafraîchissement"].includes(workType);
   const isSurfaceWalls = ["peintre", "plâtrier", "plastrier"].includes(tradeLabel.toLowerCase());
   const surfaceLabel = isRénovationGlobale
     ? "Surface du logement (m²)"
@@ -116,204 +117,132 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity }: Pr
     ? "Surface plancher au sol du logement."
     : isSurfaceWalls
       ? "Surface des murs, plafonds et/ou sols à peindre ou enduire."
-      : "Surface plancher au sol pour la plupart des travaux. Pour peinture ou enduit : surface des murs et plafonds à traiter.";
+      : "Surface concernée, en m².";
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-6 rounded-2xl border-2 border-orange-200/60 bg-gradient-to-br from-white via-orange-50/30 to-amber-50/50 p-6 md:p-8 text-sm shadow-xl shadow-orange-200/20"
-    >
-      <section className="space-y-4">
-        <h3 className="text-base font-bold text-slate-800 border-b border-orange-200/60 pb-2">Votre projet</h3>
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-slate-800">
-            1. Description du projet
-          </label>
-          <textarea
-          className="w-full min-h-[120px] rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none ring-0 placeholder:text-slate-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 transition-colors"
-          placeholder="Présentez en quelques lignes vos travaux, l'état actuel (avant) et le résultat souhaité (après)…"
+    <form className="quote-form" onSubmit={handleSubmit}>
+      <div className="quote-form-head">
+        <h2>Votre demande</h2>
+        <p>Gratuit pour vous. Le devis définitif est celui de l&apos;artisan.</p>
+      </div>
+
+      <label>
+        Décrivez le chantier
+        <textarea
+          placeholder="État actuel, résultat voulu, contraintes d'accès ou de délai."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          />
-          <p className="text-xs text-slate-500 italic">
-          Plus votre description est précise (surface, matériaux, contraintes), plus les devis reçus
-          seront pertinents.
-          </p>
-        </div>
-      </section>
-      <section className="space-y-4">
-        <h3 className="text-base font-bold text-slate-800 border-b border-orange-200/60 pb-2">Caractéristiques</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-slate-800">
-            2. Type de travaux
-          </label>
-          <select
-            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none ring-0 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 transition-colors"
-            value={workType}
-            onChange={(e) => setWorkType(e.target.value)}
-          >
-            <option>Rénovation complète</option>
-            <option>Rafraîchissement</option>
-            <option>Urgence / dépannage</option>
+          required
+        />
+      </label>
+
+      <div className="quote-grid">
+        <label>
+          Type de travaux
+          <select value={workType} onChange={(e) => setWorkType(e.target.value)}>
+            {workTypes.map((type) => (
+              <option key={type}>{type}</option>
+            ))}
           </select>
-        </div>
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-slate-800">
-            3. {surfaceLabel}
-          </label>
+        </label>
+        <label>
+          {surfaceLabel}
           <input
-            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none ring-0 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 transition-colors"
-            placeholder={isSurfaceWalls ? "Ex : 45 (murs + plafonds)" : isRénovationGlobale ? "Ex : 65" : "Ex : 60 (surface au sol)"}
+            inputMode="decimal"
+            placeholder={isSurfaceWalls ? "45" : "65"}
             value={surface}
             onChange={(e) => setSurface(e.target.value)}
           />
-          <p className="text-xs text-slate-500 italic">{surfaceHint}</p>
-        </div>
+          <span>{surfaceHint}</span>
+        </label>
         {isRénovationGlobale && (
-          <div className="space-y-2 md:col-span-2">
-            <label className="text-sm font-semibold text-slate-800">
-              4. Nombre de pièces
-            </label>
+          <label>
+            Nombre de pièces
             <input
-              className="w-full max-w-xs rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none ring-0 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 transition-colors"
-              placeholder="Ex : 4 (salon, cuisine, 2 chambres)"
+              inputMode="numeric"
+              placeholder="4"
               value={numberOfRooms}
               onChange={(e) => setNumberOfRooms(e.target.value)}
             />
-            <p className="text-xs text-slate-500 italic">Nombre de pièces du logement (hors entrée, WC séparé, etc.).</p>
-          </div>
-        )}
-        </div>
-      </section>
-      <section className="space-y-4">
-        <h3 className="text-base font-bold text-slate-800 border-b border-orange-200/60 pb-2">Localisation et budget</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-slate-800">
-            {isRénovationGlobale ? "5" : "4"}. Budget approximatif
           </label>
-          <select
-            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none ring-0 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 transition-colors"
-            value={budget}
-            onChange={(e) => setBudget(e.target.value)}
-          >
+        )}
+        <label>
+          Budget visé
+          <select value={budget} onChange={(e) => setBudget(e.target.value)}>
             <option>Moins de 5 000 €</option>
             <option>5 000 € – 20 000 €</option>
             <option>Plus de 20 000 €</option>
           </select>
-        </div>
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-slate-800">
-            {isRénovationGlobale ? "6" : "5"}. Localisation précise
-          </label>
+        </label>
+        <label>
+          Ville ou commune
           <input
-            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none ring-0 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 transition-colors"
-            placeholder={cityLabel ? `Ex : ${cityLabel}` : "Ex : Paris, Lyon, Marseille..."}
+            placeholder={cityLabel || "Lyon"}
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             required={!cityLabel}
           />
-        </div>
-        </div>
-      </section>
-      <section className="space-y-4">
-        <h3 className="text-base font-bold text-slate-800 border-b border-orange-200/60 pb-2">Coordonnées</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-slate-800">
-            {isRénovationGlobale ? "7" : "6"}. Vos coordonnées
-          </label>
+        </label>
+        <label>
+          E-mail
           <input
-            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none ring-0 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 transition-colors"
             type="email"
             required
             placeholder="vous@exemple.fr"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-        </div>
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-slate-800">
-            {isRénovationGlobale ? "8" : "7"}. Téléphone (facultatif)
-          </label>
+        </label>
+        <label>
+          Téléphone
           <input
-            className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none ring-0 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 transition-colors"
-            placeholder="Ex : 06 12 34 56 78"
+            placeholder="06 12 34 56 78"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
           />
-        </div>
-        </div>
-      </section>
-      <section className="space-y-4">
-        <h3 className="text-base font-bold text-slate-800 border-b border-orange-200/60 pb-2">Compléments</h3>
-        <div className="space-y-4">
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-slate-800">
-            {isRénovationGlobale ? "9" : "8"}. Commentaires (facultatif)
         </label>
+      </div>
+
+      <label>
+        Précision utile
         <textarea
-          className="w-full min-h-[80px] rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none ring-0 placeholder:text-slate-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 transition-colors"
-          placeholder="Tout commentaire ou précision supplémentaire sur votre projet…"
+          placeholder="Copropriété, occupation des lieux, matériaux déjà choisis…"
           value={comments}
           onChange={(e) => setComments(e.target.value)}
         />
-        </div>
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-slate-800">
-            {isRénovationGlobale ? "10" : "9"}. Photos (bientôt disponible)
-        </label>
-        <p className="text-xs text-slate-500 italic">
-          Zone d'upload à connecter plus tard (JPG, PNG, PDF). Les photos aident à affiner
-          l'estimation.
-          </p>
-        </div>
-        </div>
-      </section>
-      <div className="space-y-4 pt-2">
-        <button
-          type="button"
-          onClick={handleGetEstimate}
-          disabled={loading || !hasCoreInfos}
-          className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/40 transition-all hover:bg-emerald-600 hover:shadow-emerald-500/50 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loading ? "Estimation en cours…" : "Obtenir une estimation IA indicative"}
+      </label>
+
+      <div className="quote-actions">
+        <button className="home-btn" type="submit" disabled={submitting}>
+          {submitting ? "Envoi…" : "Envoyer ma demande"}
         </button>
-        {error && <p className="text-xs text-red-400">{error}</p>}
-        {estimate && (
-          <div className="space-y-2 rounded-xl border-2 border-emerald-200 bg-emerald-50/80 p-4">
-            <p className="font-medium text-slate-50">Estimation indicative</p>
-            <ul className="space-y-1 text-sm text-slate-200">
-              {estimate.lines.map((line, i) => (
-                <li key={i}>
-                  {line.label} : {line.amount.toLocaleString("fr-FR")} €
-                </li>
-              ))}
-            </ul>
-            <p className="border-t border-emerald-200 pt-2 font-semibold text-emerald-800">
-              Total estimatif : {estimate.total.toLocaleString("fr-FR")} €
-            </p>
-            <p className="text-xs text-slate-600">
-              Estimation indicative basée sur des données moyennes. Elle ne remplace pas un devis
-              détaillé réalisé par un professionnel.
-            </p>
-          </div>
-        )}
-        <p className="text-xs text-slate-600">
-          Estimation indicative basée sur des données moyennes. Elle ne remplace pas un devis
-          détaillé réalisé par un professionnel.
-        </p>
-        {submitError && <p className="text-xs text-red-400">{submitError}</p>}
-        {submitSuccess && <p className="text-xs text-emerald-300">{submitSuccess}</p>}
+        <button className="quote-secondary" type="button" onClick={handleGetEstimate} disabled={loading || !hasCoreInfos}>
+          {loading ? "Calcul…" : "Voir une estimation"}
+        </button>
       </div>
-      <button
-        type="submit"
-        disabled={submitting}
-        className="inline-flex w-full items-center justify-center rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500/40 transition-all hover:bg-orange-600 hover:shadow-orange-500/50 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {submitting ? "Envoi en cours…" : "Envoyer ma demande de devis"}
-      </button>
+
+      {error && <p className="quote-error">{error}</p>}
+      {submitError && <p className="quote-error">{submitError}</p>}
+      {submitSuccess && <p className="quote-success">{submitSuccess}</p>}
+
+      {estimate && (
+        <div className="quote-estimate">
+          <p>Estimation indicative</p>
+          <ul>
+            {estimate.lines.map((line) => (
+              <li key={line.label}>
+                <span>{line.label}</span>
+                <strong>{line.amount.toLocaleString("fr-FR")} €</strong>
+              </li>
+            ))}
+          </ul>
+          <p className="quote-estimate-total">
+            <span>Total estimatif</span>
+            <strong>{estimate.total.toLocaleString("fr-FR")} €</strong>
+          </p>
+          <span>Ordre de grandeur à partir de moyennes. Ce n&apos;est pas le devis de l&apos;artisan.</span>
+        </div>
+      )}
     </form>
   );
 }

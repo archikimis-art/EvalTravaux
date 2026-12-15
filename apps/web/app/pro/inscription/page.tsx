@@ -1,30 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SEO_TRADES } from "../../../config/seo";
+import { TRADES } from "../../../config/trades";
+import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-
-const TRADE_LABELS: Record<string, string> = {
-  plombier: "Plomberie",
-  electricien: "Électricité",
-  renovation: "Rénovation",
-  peintre: "Peinture",
-  macon: "Maçonnerie",
-  couvreur: "Couvreur",
-  carreleur: "Carrelage",
-  menuisier: "Menuiserie",
-  chauffagiste: "Chauffage",
-  serrurier: "Serrurerie",
-  plaquiste: "Plaquiste",
-  "plâtrier": "Plâtrerie",
-  terrassier: "Terrassement",
-  paysagiste: "Paysagiste",
-  architecte: "Architecture",
-};
 
 const EMPLOYEE_OPTIONS = [
   "Sans salarié",
@@ -104,16 +86,14 @@ export default function ProInscriptionPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-100">
-      <div className="min-h-screen flex flex-col lg:flex-row">
-        {/* Left panel - Form */}
-        <div className="flex-1 bg-sky-50/80 p-6 md:p-10 lg:p-12 flex flex-col justify-center">
-          <div className="w-full max-w-md mx-auto">
-            <Link href="/" className="inline-block mb-6">
-              <Image src="/logo.png" alt="EvalTravaux" width={560} height={168} className="w-auto object-contain" style={{ height: 168 }} />
-            </Link>
-            <p className="text-xs text-slate-500 mb-6">Tous les champs marqués * sont obligatoires</p>
-            <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="home">
+      <SiteHeader />
+      <div className="pro-layout">
+          <form className="quote-form" onSubmit={handleSubmit}>
+            <div className="quote-form-head">
+              <h1>Créer un espace artisan</h1>
+              <p>Les champs marqués d&apos;une étoile sont obligatoires.</p>
+            </div>
               <div>
                 <label className="block text-sm font-semibold text-slate-800 mb-1">Votre activité principale *</label>
                 <select
@@ -122,9 +102,9 @@ export default function ProInscriptionPage() {
                   className="w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30"
                   required
                 >
-                  {SEO_TRADES.map((t) => (
-                    <option key={t} value={t}>
-                      {TRADE_LABELS[t] || t}
+                  {TRADES.map((trade) => (
+                    <option key={trade.slug} value={trade.slug}>
+                      {trade.label}
                     </option>
                   ))}
                 </select>
@@ -252,87 +232,32 @@ export default function ProInscriptionPage() {
                 </label>
               </div>
               {error && <p className="text-sm text-red-600">{error}</p>}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white font-semibold py-4 text-base shadow-lg shadow-orange-500/30 transition-colors"
-              >
-                {loading ? "Inscription en cours…" : "Je m'inscris !"}
+              <button className="home-btn" type="submit" disabled={loading}>
+                {loading ? "Inscription…" : "Créer mon espace"}
               </button>
             </form>
-            <p className="mt-6 text-center text-sm text-slate-600">
-              Déjà un compte ?{" "}
-              <Link href="/login" className="font-semibold text-orange-600 hover:underline">
-                Se connecter
-              </Link>
-            </p>
-          </div>
-        </div>
-
-        {/* Right panel - Benefits */}
-        <div className="flex-1 bg-white p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-          <div className="max-w-lg">
-            <h1 className="text-2xl md:text-3xl font-bold text-slate-800">
-              Inscrivez-vous gratuitement
-            </h1>
-            <p className="mt-4 text-slate-600">
-              Recevez des demandes de devis en fonction de votre métier et de votre zone géographique.
-            </p>
-            <ul className="mt-10 space-y-6">
-              <li className="flex gap-4">
-                <span className="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold">✓</span>
-                <div>
-                  <p className="font-semibold text-slate-800">Des chantiers qualifiés</p>
-                  <p className="text-sm text-slate-600">Tous nos projets sont validés avant d&apos;être transmis aux artisans.</p>
-                </div>
-              </li>
-              <li className="flex gap-4">
-                <span className="flex-shrink-0 w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center text-sky-600 font-bold">○</span>
-                <div>
-                  <p className="font-semibold text-slate-800">De la souplesse</p>
-                  <p className="text-sm text-slate-600">Répondez à autant de chantiers que vous souhaitez, quand vous le souhaitez.</p>
-                </div>
-              </li>
-              <li className="flex gap-4">
-                <span className="flex-shrink-0 w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold">+</span>
-                <div>
-                  <p className="font-semibold text-slate-800">Des services pour développer votre activité</p>
-                  <p className="text-sm text-slate-600">Mise en avant, crédits devis et accompagnement.</p>
-                </div>
-              </li>
-            </ul>
-            <div className="mt-12 p-6 bg-slate-50 rounded-2xl">
-              <p className="text-sm font-semibold text-slate-800">Nos professionnels témoignent</p>
-              <blockquote className="mt-2 text-sm text-slate-600 italic">
-                &quot;EvalTravaux m&apos;a permis de recevoir des demandes qualifiées dans ma zone. La simplicité du service et la rapidité des réponses font la différence.&quot;
-              </blockquote>
-              <p className="mt-2 text-xs text-slate-500">— Artisan partenaire</p>
+        <aside className="quote-card">
+          <h2>Ce que vous recevez</h2>
+          <div className="pro-points">
+            <div>
+              <strong>Les demandes de votre métier</strong>
+              <p>Un particulier décrit un chantier. S&apos;il correspond à votre activité et à votre zone, il apparaît dans votre espace.</p>
+            </div>
+            <div>
+              <strong>Vous choisissez</strong>
+              <p>Vous ouvrez les demandes qui vous intéressent. Les autres restent fermées.</p>
+            </div>
+            <div>
+              <strong>Le prix vient de vous</strong>
+              <p>L&apos;estimation du site est une fourchette. Votre devis, lui, est le seul prix engagé.</p>
             </div>
           </div>
-        </div>
+          <p className="auth-note">
+            Déjà inscrit ? <Link href="/login">Se connecter</Link>
+          </p>
+        </aside>
       </div>
-
-      {/* Footer stats */}
-      <footer className="bg-slate-800 text-white py-12 px-6">
-        <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-          <div>
-            <p className="text-3xl font-bold text-orange-400">+</p>
-            <p className="mt-1 text-sm text-slate-300">Professionnels nous font confiance</p>
-          </div>
-          <div>
-            <p className="text-3xl font-bold text-orange-400">+</p>
-            <p className="mt-1 text-sm text-slate-300">Demandes de devis par an</p>
-          </div>
-          <div>
-            <p className="text-3xl font-bold text-orange-400">✓</p>
-            <p className="mt-1 text-sm text-slate-300">Mise en relation artisans / particuliers</p>
-          </div>
-        </div>
-        <p className="mt-8 text-center text-sm text-slate-400">
-          Une question ? Consultez notre{" "}
-          <Link href="/contact" className="text-orange-400 hover:underline">page contact</Link>.
-        </p>
-      </footer>
-    </main>
+      <SiteFooter />
+    </div>
   );
 }

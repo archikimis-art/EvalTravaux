@@ -16,16 +16,25 @@ export type EstimateResponse = { lines: EstimateLine[]; total: number };
 
 /** Mock estimation when backend is unavailable (base sur surface + type). */
 function mockEstimate(body: EstimateBody): EstimateResponse {
-  const surface = body.surface ?? 60;
-  const workType = body.workType ?? "Rénovation complète";
-  const lines: EstimateLine[] = [
-    { label: "Démolition", amount: Math.round(1500 * (surface / 60)) },
-    { label: "Plomberie", amount: Math.round(4500 * (surface / 60)) },
-    { label: "Électricité", amount: Math.round(3200 * (surface / 60)) },
-    { label: "Peinture", amount: Math.round(2500 * (surface / 60)) },
-    { label: workType === "Rénovation complète" ? "Cuisine" : "Travaux", amount: workType === "Rénovation complète" ? 9000 : 4000 },
+  const surface = body.surface && body.surface > 0 ? body.surface : 20;
+  const trade = (body.trade ?? "").toLowerCase();
+  const rates: Record<string, [string, number][]> = {
+    électricien: [["Déplacement et diagnostic", 180], ["Tableau et protections", 45], ["Circuits et prises", 35]],
+    plombier: [["Déplacement", 150], ["Fourniture", 40], ["Pose", 35]],
+    peintre: [["Protection et préparation", 12], ["Enduit", 15], ["Peinture", 18]],
+    couvreur: [["Sécurisation", 350], ["Couverture", 70], ["Zinguerie", 25]],
+    chauffagiste: [["Dépose", 400], ["Appareil", 80], ["Raccordements", 30]],
+  };
+  const picked = rates[trade] ?? [
+    ["Préparation", 25],
+    ["Fourniture", 40],
+    ["Main-d'œuvre", 35],
   ];
-  const total = lines.reduce((s, l) => s + l.amount, 0);
+  const lines: EstimateLine[] = picked.map(([label, rate], index) => ({
+    label,
+    amount: index === 0 ? rate : Math.round(rate * surface),
+  }));
+  const total = lines.reduce((sum, line) => sum + line.amount, 0);
   return { lines, total };
 }
 
