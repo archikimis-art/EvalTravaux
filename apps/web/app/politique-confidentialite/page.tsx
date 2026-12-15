@@ -15,7 +15,7 @@ export default function PolitiqueConfidentialitePage() {
         <p>EvalTravaux collecte les données nécessaires au traitement de vos demandes de devis : nom, email, téléphone, adresse du projet et description des travaux.</p>
         <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Utilisation des données</h2>
         <p>Vos données sont utilisées pour mettre en relation votre projet avec des artisans qualifiés et pour vous envoyer des devis.</p>
-        <p>Les emplacements publicitaires ne déposent pas de cookie de régie. Une réservation passe par le formulaire de contact.</p>
+        <p>Si vous acceptez les annonces, Google AdSense dépose des cookies pour mesurer leur affichage et rémunérer le site. Si vous refusez, aucun script Google n&apos;est chargé. Détail : <a href="https://policies.google.com/technologies/ads">politique Google sur les technologies publicitaires</a>.</p>
         <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Vos droits</h2>
         <p>Conformément au RGPD, vous disposez d&apos;un droit d&apos;accès, de rectification et de suppression de vos données. Contactez-nous à contact@evaltravaux.fr.</p>
       </div>

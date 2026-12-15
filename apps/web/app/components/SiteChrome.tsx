@@ -23,9 +23,11 @@ export function SiteHeader({ audience = "client", ctaHref }: HeaderProps) {
           <Link className="home-link" href="/login">
             Connexion
           </Link>
-          <Link className="home-nav-muted" href="/pro/inscription">
-            Espace artisan
-          </Link>
+          {artisan && (
+            <Link className="home-nav-muted" href="/pro/inscription">
+              Espace artisan
+            </Link>
+          )}
           {artisan ? (
             <Link className="home-btn home-cta" href={ctaHref ?? "/pro/inscription"}>
               <span>Recevoir des clients</span>
@@ -50,6 +52,7 @@ export function SiteFooter() {
         <strong>EvalTravaux</strong>
         <nav>
           <Link href="/artisans">Artisans sélectionnés</Link>
+          <Link href="/pro/inscription">Espace artisan</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/politique-confidentialite">Confidentialité</Link>

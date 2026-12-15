@@ -41,3 +41,7 @@ services:
         value: https://evaltravaux-api.onrender.com
       - key: NEXT_PUBLIC_PUBLIC_CUSTOMER_ID
         value: public-customer-evaltravaux
+      - key: NEXT_PUBLIC_ADSENSE_CLIENT
+        sync: false
+      - key: NEXT_PUBLIC_ADSENSE_SLOT
+        sync: false

@@ -314,10 +314,13 @@ a { text-decoration: none; color: inherit; }
 .home-trade strong { display: block; color: #0f172a; font-size: 16px; }
 .home-trade span { display: block; color: #64748b; font-size: 14px; line-height: 1.4; }
 .home-trade em { margin-top: auto; font-style: normal; color: #c2410c; font-weight: 700; font-size: 14px; }
-.ad-slot { margin-top: 28px; padding: 16px 18px; border: 1px dashed #cbd5e1; border-radius: 14px; background: #f8fafc; display: grid; gap: 6px; }
+.ad-slot { margin-top: 28px; padding: 16px 18px; border: 1px dashed #cbd5e1; border-radius: 14px; background: #f8fafc; display: grid; gap: 8px; }
 .ad-slot span { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b; font-weight: 700; }
-.ad-slot p { margin: 0; color: #334155; line-height: 1.5; }
-.ad-slot a { color: #c2410c; font-weight: 600; }
+.ad-slot ins { display: block; min-height: 90px; }
+.ads-consent { position: fixed; z-index: 30; left: 16px; right: 16px; bottom: 16px; max-width: 640px; margin: 0 auto; background: #fff; color: #0f172a; border-radius: 16px; box-shadow: 0 16px 40px rgba(15, 43, 70, 0.16); padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.ads-consent p { margin: 0; flex: 1 1 220px; font-size: 14px; line-height: 1.45; }
+.ads-consent div { display: flex; gap: 8px; }
+.ads-consent .home-btn, .ads-consent .quote-secondary { height: 40px; padding: 0 14px; }
 .home-footer { background: #0f2b46; color: #cbd5e1; margin-top: 72px; }
 .home-footer-inner { padding: 36px 24px; display: flex; justify-content: space-between; gap: 20px; align-items: center; flex-wrap: wrap; }
 .home-footer nav { display: flex; gap: 18px; }

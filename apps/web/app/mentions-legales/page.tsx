@@ -16,7 +16,7 @@ export default function MentionsLegalesPage() {
         <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Hébergement</h2>
         <p>Le site est hébergé par Render.com.</p>
         <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Publicité</h2>
-        <p>Le site propose des emplacements publicitaires réservés en direct auprès de l&apos;éditeur. Aucune régie tierce n&apos;est utilisée pour l&apos;instant.</p>
+        <p>Les annonces sont diffusées par Google AdSense. Elles ne s&apos;affichent qu&apos;après votre accord. La recette publicitaire revient à l&apos;éditeur.</p>
         <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Propriété intellectuelle</h2>
         <p>L&apos;ensemble du contenu de ce site (textes, images, logos) est protégé par le droit d&apos;auteur et appartient à EvalTravaux.</p>
       </div>
