@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TRADES } from "../../../config/trades";
+import { FREE_UNTIL_LISTED_ARTISANS } from "../../../lib/monetization";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -87,9 +88,9 @@ export default function ProInscriptionPage() {
 
   return (
     <div className="home">
-      <SiteHeader />
+      <SiteHeader audience="artisan" ctaHref="#compte" />
       <div className="pro-layout">
-          <form className="quote-form" onSubmit={handleSubmit}>
+          <form id="compte" className="quote-form" onSubmit={handleSubmit}>
             <div className="quote-form-head">
               <h1>Créer un espace artisan</h1>
               <p>Les champs marqués d&apos;une étoile sont obligatoires.</p>
@@ -241,15 +242,19 @@ export default function ProInscriptionPage() {
           <div className="pro-points">
             <div>
               <strong>Les demandes de votre métier</strong>
-              <p>Un particulier décrit un chantier. S&apos;il correspond à votre activité et à votre zone, il apparaît dans votre espace.</p>
+              <p>L&apos;inscription est immédiate, et les demandes restent gratuites tant que moins de {FREE_UNTIL_LISTED_ARTISANS} artisans sont publiés. La publicité est l&apos;autre revenu du site. Les crédits n&apos;arriveront qu&apos;après ce seuil.</p>
             </div>
             <div>
               <strong>Vous choisissez</strong>
-              <p>Vous ouvrez les demandes qui vous intéressent. Les autres restent fermées.</p>
+              <p>Vous voyez le chantier tout de suite. Le devis ne part que si l&apos;extrait Kbis et l&apos;attestation sont en cours de validité.</p>
             </div>
             <div>
               <strong>Le prix vient de vous</strong>
               <p>L&apos;estimation du site est une fourchette. Votre devis, lui, est le seul prix engagé.</p>
+            </div>
+            <div>
+              <strong>La vitrine se mérite</strong>
+              <p>Le chantier ou le site, et le SIRET pour le RGE, servent à la page publique. Ils ne bloquent ni l&apos;inscription ni la réponse.</p>
             </div>
           </div>
           <p className="auth-note">

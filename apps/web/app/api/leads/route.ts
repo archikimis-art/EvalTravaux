@@ -7,9 +7,17 @@ type CreateLeadBody = {
   budget?: string;
   trade?: string;
   city?: string;
+  firstName?: string;
+  lastName?: string;
   email?: string;
   phone?: string;
+  postalCode?: string;
+  street?: string;
 };
+
+function clean(value: unknown, max: number): string {
+  return String(value ?? "").replace(/[<>]/g, "").trim().slice(0, max);
+}
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 const PUBLIC_CUSTOMER_ID = process.env.NEXT_PUBLIC_PUBLIC_CUSTOMER_ID || "";
@@ -38,11 +46,31 @@ function inferLeadSize(budget?: string) {
 export async function POST(request: NextRequest) {
   const body: CreateLeadBody = await request.json().catch(() => ({}));
 
+  const firstName = clean(body.firstName, 80);
+  const lastName = clean(body.lastName, 80);
+  const email = clean(body.email, 160);
+  const phone = clean(body.phone, 20);
+  const postalCode = clean(body.postalCode, 5);
+  const street = clean(body.street, 160);
+  const phoneDigits = phone.replace(/\D/g, "");
+
   if (!body.trade || !body.city || !body.description) {
     return NextResponse.json(
       { message: "Métier, ville et description sont obligatoires." },
       { status: 400 },
     );
+  }
+  if (firstName.length < 2 || lastName.length < 2) {
+    return NextResponse.json({ message: "Indiquez votre prénom et votre nom." }, { status: 400 });
+  }
+  if (!/^\d{5}$/.test(postalCode)) {
+    return NextResponse.json({ message: "Le code postal doit comporter 5 chiffres." }, { status: 400 });
+  }
+  if (!email.includes("@")) {
+    return NextResponse.json({ message: "Indiquez une adresse e-mail." }, { status: 400 });
+  }
+  if (phoneDigits.length < 10) {
+    return NextResponse.json({ message: "Indiquez un numéro de téléphone à 10 chiffres." }, { status: 400 });
   }
 
   if (!PUBLIC_CUSTOMER_ID) {
@@ -70,8 +98,12 @@ export async function POST(request: NextRequest) {
     description: body.description,
     trade: body.trade,
     city: body.city,
-    contactEmail: body.email,
-    contactPhone: body.phone,
+    contactFirstName: firstName,
+    contactLastName: lastName,
+    contactEmail: email,
+    contactPhone: phone,
+    postalCode,
+    streetAddress: street || undefined,
     surface: body.surface,
     budgetMin,
     budgetMax,

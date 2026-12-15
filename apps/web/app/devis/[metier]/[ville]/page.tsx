@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const city = cityLabelFrom(ville);
   return {
     title: `Devis ${trade.label} ${city} – EvalTravaux`,
-    description: `Devis ${trade.label.toLowerCase()} à ${city}. ${trade.short}`,
+    description: `Devis gratuit de ${trade.label.toLowerCase()} à ${city}. ${trade.short}`,
   };
 }
 

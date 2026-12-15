@@ -1,6 +1,12 @@
 import Link from "next/link";
 
-export function SiteHeader() {
+type HeaderProps = {
+  audience?: "client" | "artisan";
+  ctaHref?: string;
+};
+
+export function SiteHeader({ audience = "client", ctaHref }: HeaderProps) {
+  const artisan = audience === "artisan";
   return (
     <header className="home-header">
       <div className="home-header-inner">
@@ -11,12 +17,26 @@ export function SiteHeader() {
           <Link className="home-link" href="/#metiers">
             Métiers
           </Link>
+          <Link className="home-link" href="/artisans">
+            Artisans
+          </Link>
           <Link className="home-link" href="/login">
             Connexion
           </Link>
-          <Link className="home-btn" href="/pro/inscription">
+          <Link className="home-nav-muted" href="/pro/inscription">
             Espace artisan
           </Link>
+          {artisan ? (
+            <Link className="home-btn home-cta" href={ctaHref ?? "/pro/inscription"}>
+              <span>Recevoir des clients</span>
+              <small>Demandes de travaux</small>
+            </Link>
+          ) : (
+            <Link className="home-btn home-cta" href={ctaHref ?? "/#demander"}>
+              <span>Estimation gratuite</span>
+              <small>Jusqu&apos;à 5 devis gratuits</small>
+            </Link>
+          )}
         </nav>
       </div>
     </header>
@@ -29,6 +49,7 @@ export function SiteFooter() {
       <div className="home-footer-inner">
         <strong>EvalTravaux</strong>
         <nav>
+          <Link href="/artisans">Artisans sélectionnés</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/politique-confidentialite">Confidentialité</Link>

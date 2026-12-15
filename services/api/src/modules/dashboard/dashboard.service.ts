@@ -64,17 +64,37 @@ export class DashboardService {
         id: true,
         title: true,
         city: true,
+        postalCode: true,
         trade: true,
         createdAt: true,
         budgetMin: true,
         budgetMax: true,
         status: true,
-        contactEmail: true,
-        contactPhone: true,
       },
     });
 
     return leads;
+  }
+
+  async getProfessionalLeadContacts(professionalId: string) {
+    return this.prisma.lead.findMany({
+      where: {
+        professionals: {
+          some: { id: professionalId },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: {
+        id: true,
+        contactFirstName: true,
+        contactLastName: true,
+        contactEmail: true,
+        contactPhone: true,
+        postalCode: true,
+        streetAddress: true,
+      },
+    });
   }
 }
 

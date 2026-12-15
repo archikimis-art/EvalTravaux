@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!trade) return { title: "Demande de devis – EvalTravaux" };
   return {
     title: `Devis ${trade.label} – EvalTravaux`,
-    description: `Demandez un devis de ${trade.label.toLowerCase()}. ${trade.short}`,
+    description: `Demandez un devis gratuit de ${trade.label.toLowerCase()}. ${trade.short}`,
   };
 }
 

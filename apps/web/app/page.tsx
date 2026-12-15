@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./components/SiteChrome";
 import { HomeStart } from "./HomeStart";
+import { AdSlot } from "./components/AdSlot";
+import { listHighlighted } from "../lib/showcase";
+import { TRADES as TRADE_PROFILES } from "../config/trades";
 
 const TRADES = [
   { slug: "plombier", label: "Plomberie", detail: "Fuite, chauffe-eau, salle de bains" },
@@ -13,7 +16,8 @@ const TRADES = [
   { slug: "macon", label: "Maçonnerie", detail: "Murs, ouvertures, dalles" },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const artisans = await listHighlighted();
   return (
     <div className="home">
       <SiteHeader />
@@ -21,12 +25,18 @@ export default function HomePage() {
       <section className="home-hero">
         <div className="home-hero-inner">
           <div>
-            <h1>Comparez des devis de travaux, pour un chantier précis.</h1>
+            <p className="home-kicker">Pour vos travaux</p>
+            <h1>Évaluez vos travaux et obtenez des devis gratuits.</h1>
             <p className="lead">
-              Choisissez le métier et la ville. Décrivez le chantier. Vous obtenez une estimation indicative, puis votre demande part vers des artisans de cette zone.
+              Une estimation gratuite de vos travaux, établie à partir de vos données. Ensuite, jusqu&apos;à 5 devis gratuits d&apos;artisans et de professionnels sélectionnés.
             </p>
             <HomeStart />
-            <p className="home-checks">Gratuit pour le particulier. L&apos;estimation n&apos;est pas un devis signé.</p>
+            <ul className="home-pills">
+              <li>Estimation gratuite</li>
+              <li>Jusqu&apos;à 5 devis gratuits</li>
+              <li>Sans compte</li>
+              <li>Rien n&apos;est signé ici</li>
+            </ul>
           </div>
           <div className="home-photo">
             <img src="/images/Photos_travaux2.png" alt="Chantier de rénovation intérieure" />
@@ -35,38 +45,87 @@ export default function HomePage() {
       </section>
 
       <section className="home-section" id="comment-ca-marche">
-        <h2>Comment ça marche</h2>
-        <p className="sub">Trois étapes, sans compte pour commencer.</p>
+        <h2>Trois temps, sans engagement</h2>
+        <p className="sub">Vous pouvez vous arrêter dès que la fourchette vous suffit.</p>
         <div className="home-steps">
           <article className="home-step">
             <span>1</span>
-            <h3>Le chantier</h3>
-            <p>Métier, ville, surface et une description de l&apos;existant et du résultat voulu.</p>
+            <h3>Vous précisez le chantier</h3>
+            <p>Salle de bains ou toiture : le formulaire ne pose que les questions de ce métier.</p>
           </article>
           <article className="home-step">
             <span>2</span>
-            <h3>L&apos;estimation</h3>
-            <p>Une fourchette indicative, poste par poste, pour savoir à quoi vous attendre.</p>
+            <h3>Vous situez le budget</h3>
+            <p>La fourchette suit la pièce, les mètres ou le nombre de fenêtres. Source citée, indice du métier à jour.</p>
           </article>
           <article className="home-step">
             <span>3</span>
-            <h3>Les devis</h3>
-            <p>La demande est transmise à des artisans du métier. Vous comparez leurs offres.</p>
+            <h3>Vous demandez les devis</h3>
+            <p>Jusqu&apos;à 5, et ils sont gratuits. Votre téléphone ne s&apos;ouvre qu&apos;à un professionnel sélectionné.</p>
           </article>
         </div>
       </section>
 
+      <div className="home-band">
+        <section className="home-section">
+          <h2>Vous gardez la main</h2>
+          <div className="home-promises">
+            <article>
+              <strong>Jusqu&apos;à 5 devis gratuits</strong>
+              <p>L&apos;estimation est gratuite, elle aussi. Rien n&apos;est signé ici.</p>
+            </article>
+            <article>
+              <strong>Des questions de chantier</strong>
+              <p>La salle de bains se mesure en pièce. Les fenêtres se comptent une par une.</p>
+            </article>
+            <article>
+              <strong>Votre numéro ne part pas au hasard</strong>
+              <p>Vos coordonnées ne s&apos;ouvrent qu&apos;à un professionnel sélectionné.</p>
+            </article>
+            <article>
+              <strong>Le prix engagé vient de lui</strong>
+              <p>La fourchette vous situe. Le devis qu&apos;il vous envoie, c&apos;est son prix.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+
       <section className="home-section" id="metiers">
-        <h2>Quels travaux ?</h2>
-        <p className="sub">Chaque métier ouvre son propre formulaire.</p>
+        <h2>Choisissez le chantier</h2>
+        <p className="sub">Chaque métier ouvre son formulaire. La fourchette arrive avec vos réponses.</p>
         <div className="home-trades">
           {TRADES.map((trade) => (
             <Link key={trade.slug} href={`/devis/${trade.slug}`} className="home-trade">
               <strong>{trade.label}</strong>
               <span>{trade.detail}</span>
+              <em>Estimer</em>
             </Link>
           ))}
         </div>
+      </section>
+
+      <div className="home-band">
+      <section className="home-section">
+        <h2>Des professionnels sélectionnés</h2>
+        <p className="sub">EvalTravaux choisit les artisans publiés. Le badge RGE, quand il est là, vient de l&apos;annuaire ADEME.</p>
+        {artisans.length === 0 ? (
+          <p className="artisan-empty">La vitrine est encore vide. Votre demande, non : l&apos;estimation se calcule déjà, et les devis viennent de professionnels sélectionnés.</p>
+        ) : (
+          <div className="artisan-grid">
+            {artisans.slice(0, 6).map((artisan) => (
+              <Link key={artisan.id} href={`/artisans/${artisan.id}`} className="artisan-card">
+                <strong>{artisan.companyName}</strong>
+                <span>{TRADE_PROFILES.find((item) => item.slug === artisan.trade)?.label ?? artisan.trade} · {artisan.city}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+        <p className="sub"><Link href="/artisans">Voir les artisans</Link> · <Link href="/#demander">Estimation gratuite</Link></p>
+      </section>
+      </div>
+
+      <section className="home-section">
+        <AdSlot />
       </section>
 
       <SiteFooter />

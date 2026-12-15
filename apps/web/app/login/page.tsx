@@ -47,7 +47,7 @@ export default function LoginPage() {
 
   return (
     <div className="home">
-      <SiteHeader />
+      <SiteHeader audience="artisan" />
       <main className="auth-main">
         <form className="quote-form" onSubmit={handleSubmit}>
           <div className="quote-form-head">

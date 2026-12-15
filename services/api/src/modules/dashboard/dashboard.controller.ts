@@ -17,5 +17,10 @@ export class DashboardController {
   async getLeads(@Param("professionalId") professionalId: string) {
     return this.dashboardService.getProfessionalLeads(professionalId);
   }
+
+  @Get("professionals/:professionalId/lead-contacts")
+  async getLeadContacts(@Param("professionalId") professionalId: string) {
+    return this.dashboardService.getProfessionalLeadContacts(professionalId);
+  }
 }
 

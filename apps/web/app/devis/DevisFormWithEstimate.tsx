@@ -1,36 +1,339 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { PriceBand } from "../../config/trades";
 
 export type EstimateLine = { label: string; amount: number };
-export type EstimateResult = { lines: EstimateLine[]; total: number };
+export type EstimateResult = {
+  lines: EstimateLine[];
+  total: number;
+  basis?: string;
+  rangeLow?: number;
+  rangeHigh?: number;
+  sourceUrl?: string;
+  sourceTitle?: string;
+  indexNote?: string;
+  pricedAs?: "ht" | "published";
+};
 
 type Props = {
   tradeLabel: string;
   cityLabel: string;
   defaultCity: string;
   workTypes: string[];
+  prices: PriceBand[];
 };
 
-export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, workTypes }: Props) {
+const STEPS = ["Travaux", "Chantier", "Lieu", "Contact"];
+const WHEN = ["Dès que possible", "Dans le mois", "Pas de date fixe"];
+
+type Measure = { label: string; hint: string; placeholder: string; unit: "m2" | "count" | "length" };
+type ChantierAsk = {
+  measure: Measure | null;
+  roomsLabel?: string;
+  roomsHint?: string;
+  choices?: { legend: string; options: string[] };
+  textLabel: string;
+  textHint: string;
+  countsForPrice: boolean;
+  scalesPrice?: boolean;
+};
+
+function chantierAsk(trade: string, work: string): ChantierAsk {
+  const name = trade.toLowerCase();
+  const job = work.toLowerCase();
+  const text = (textLabel: string, textHint: string, measure: Measure | null, countsForPrice: boolean, choices?: ChantierAsk["choices"], roomsLabel?: string, roomsHint?: string): ChantierAsk => ({
+    measure,
+    roomsLabel,
+    roomsHint,
+    choices,
+    textLabel,
+    textHint,
+    countsForPrice,
+  });
+
+  if (name.includes("plomb")) {
+    if (job.includes("salle")) {
+      return text(
+        "Décrivez la salle de bains actuelle",
+        "Exemple : baignoire des années 90, carrelage à enlever, évacuation au sol déjà là.",
+        { label: "Surface de la salle de bains (m²)", hint: "Cette pièce seulement, pas l'appartement. 2 m de long × 2,50 m de large = 5 m².", placeholder: "5", unit: "m2" },
+        false,
+        { legend: "Que faut-il faire ?", options: ["Douche à la place de la baignoire", "Refaire la douche", "Meuble et vasque", "WC dans la pièce", "Tout refaire"] },
+      );
+    }
+    if (job.includes("dépannage") || job.includes("depannage")) {
+      return text(
+        "Depuis quand, et que se passe-t-il ?",
+        "Exemple : fuite sous l'évier depuis hier, l'eau est coupée.",
+        null,
+        false,
+        { legend: "Où est le problème ?", options: ["Cuisine", "Salle de bains", "WC", "Chauffe-eau", "Canalisation"] },
+      );
+    }
+    return text(
+      "Quel appareil, et où est-il ?",
+      "Exemple : chauffe-eau électrique de 200 litres, dans un placard, il a 15 ans.",
+      null,
+      false,
+      { legend: "Quel équipement remplacer ?", options: ["Chauffe-eau", "WC", "Lavabo ou vasque", "Évier", "Robinetterie"] },
+    );
+  }
+
+  if (name.includes("lectricien")) {
+    if (job.includes("dépannage") || job.includes("depannage")) {
+      return text(
+        "Quel symptôme ?",
+        "Exemple : le disjoncteur saute le soir, dans la cuisine.",
+        null,
+        false,
+        { legend: "Où ?", options: ["Une pièce", "Plusieurs pièces", "Tout le logement", "Le tableau"] },
+      );
+    }
+    if (job.includes("tableau")) {
+      return text(
+        "Le tableau actuel",
+        "Exemple : tableau à fusibles, pas de différentiel, appartement des années 70.",
+        null,
+        false,
+        undefined,
+        "Nombre de pièces du logement",
+        "Celles que le tableau alimente. Pas les couloirs ni les WC séparés.",
+      );
+    }
+    return text(
+      "Le logement",
+      job.includes("nouvelle")
+        ? "Exemple : appartement vide, à équiper entièrement, occupé ou non."
+        : "Exemple : fils en tissu, pas de terre, on reste dans le logement pendant les travaux.",
+      { label: "Surface au sol du logement (m²)", hint: "Tout le logement, pas une seule pièce. 4 m × 5 m = 20 m².", placeholder: "70", unit: "m2" },
+      true,
+      undefined,
+      "Nombre de pièces du logement",
+      "Les pièces habitables. Pas les couloirs ni les WC séparés.",
+    );
+  }
+
+  if (name.includes("rénovation") || name.includes("renovation")) {
+    return text(
+      "Ce qui doit changer",
+      "Exemple : cuisine et salle de bains à refaire, électricité d'origine, on vit sur place.",
+      { label: "Surface au sol du logement à rénover (m²)", hint: "La surface concernée par les travaux, pas le jardin. 8 m × 10 m = 80 m².", placeholder: "80", unit: "m2" },
+      true,
+      undefined,
+      "Nombre de pièces concernées",
+      "Seulement les pièces du chantier.",
+    );
+  }
+
+  if (name.includes("peintre")) {
+    const oneRoom = job.includes("pièce") || job.includes("piece");
+    return text(
+      "L'état des murs",
+      "Exemple : papier peint à décoller, trous à reboucher, plafond jauni.",
+      {
+        label: oneRoom ? "Surface des murs et du plafond de la pièce (m²)" : "Surface des murs et plafonds à peindre (m²)",
+        hint: oneRoom
+          ? "Cette pièce seulement, pas le sol. Un mur de 4 m × 2,50 m = 10 m². Ajoutez le plafond."
+          : "Additionnez les murs et plafonds des pièces à peindre. Pas le sol.",
+        placeholder: oneRoom ? "35" : "120",
+        unit: "m2",
+      },
+      true,
+    );
+  }
+
+  if (name.includes("plâtrier") || name.includes("platrier")) {
+    return text(
+      "L'état des supports",
+      "Exemple : fissures au plafond du séjour, enduit qui sonne creux.",
+      { label: "Surface des murs et plafonds à enduire (m²)", hint: "Les surfaces à traiter, pas le sol du logement. Un mur de 4 m × 2,50 m = 10 m².", placeholder: "20", unit: "m2" },
+      true,
+    );
+  }
+
+  if (name.includes("plaquiste")) {
+    if (job.includes("cloison")) {
+      return text("La cloison", "Exemple : séparer un séjour, porte à prévoir, hauteur sous plafond 2,50 m.", { label: "Longueur de cloison (m)", hint: "La longueur au sol. 4 m de cloison, pas la surface de l'appartement.", placeholder: "4", unit: "length" }, false);
+    }
+    if (job.includes("plafond")) {
+      return text("Le plafond", "Exemple : salon et couloir, spots à prévoir.", { label: "Surface de plafond (m²)", hint: "Le plafond à créer, pas le sol de tout le logement.", placeholder: "18", unit: "m2" }, false);
+    }
+    return text("Les murs à doubler", "Exemple : murs donnant sur l'extérieur, isolation voulue.", { label: "Surface des murs à doubler (m²)", hint: "Les murs concernés. 5 m de long × 2,50 m de haut = 12,5 m².", placeholder: "25", unit: "m2" }, true);
+  }
+
+  if (name.includes("carreleur")) {
+    const shower = job.includes("douche");
+    return text(
+      shower ? "La douche actuelle" : "L'existant",
+      shower ? "Exemple : receveur à remplacer, murs faïencés jusqu'à 2 m." : "Exemple : ancien carrelage à déposer, chape à ragréer.",
+      {
+        label: shower ? "Surface sol et murs de la douche (m²)" : "Surface à carreler (m²)",
+        hint: shower ? "Sol de la douche plus les murs à faïencer. Pas la salle de bains entière si seul le coin douche change." : "Seulement les sols ou les murs qui recevront le carrelage.",
+        placeholder: shower ? "8" : "12",
+        unit: "m2",
+      },
+      true,
+    );
+  }
+
+  if (name.includes("couvreur")) {
+    if (job.includes("fuite")) {
+      return text("Où l'eau entre-t-elle ?", "Exemple : autour de la cheminée, par forte pluie, combles accessibles.", null, false, { legend: "La couverture", options: ["Tuiles", "Ardoises", "Zinc", "Toit plat", "Je ne sais pas"] });
+    }
+    return text("La toiture", "Exemple : tuiles poreuses, quelques-unes cassées, pas d'échafaudage.", { label: "Surface de toiture en pente (m²)", hint: "Le toit, pas l'emprise au sol de la maison. Une maison de 10 m × 8 m au sol a souvent 90 à 110 m² de toit.", placeholder: "90", unit: "m2" }, false);
+  }
+
+  if (name.includes("maçon") || name.includes("macon")) {
+    if (job.includes("dalle") || job.includes("chape")) {
+      return text("La dalle", "Exemple : extension de 20 m², terre-plein, accès camion possible.", { label: "Surface de la dalle ou de la chape (m²)", hint: "La surface à couler, pas celle de la maison existante.", placeholder: "20", unit: "m2" }, true);
+    }
+    if (job.includes("ouverture")) {
+      return text("Le mur", "Exemple : ouvrir la cuisine sur le séjour, mur porteur ou non, je ne sais pas.", { label: "Largeur de l'ouverture (m)", hint: "La largeur du passage voulu. 2,40 m pour une baie, pas la surface du logement.", placeholder: "2,4", unit: "length" }, false);
+    }
+    return text("Le mur à reprendre", "Exemple : fissure en escalier sur le pignon, côté rue.", { label: "Longueur concernée (m)", hint: "Le linéaire abîmé, pas la maison entière.", placeholder: "3", unit: "length" }, false);
+  }
+
+  if (name.includes("menuisier")) {
+    if (job.includes("fenêtre") || job.includes("fenetre")) {
+      return { ...text("Les fenêtres", "Exemple : bois simple vitrage, salon et chambres, volets roulants déjà là.", { label: "Nombre de fenêtres", hint: "Les fenêtres à changer, pas les mètres carrés du logement.", placeholder: "4", unit: "count" }, false), scalesPrice: true };
+    }
+    if (job.includes("porte")) {
+      return text("La porte", "Exemple : porte d'entrée palière, blindage voulu, dimensions standard.", null, false, { legend: "Laquelle ?", options: ["Porte d'entrée", "Porte palière", "Portes intérieures", "Porte de garage"] });
+    }
+    return text("L'agencement", "Exemple : dressing sur un mur de 3 m, portes coulissantes.", { label: "Largeur à aménager (m)", hint: "Le linéaire du meuble, pas la surface de la pièce.", placeholder: "3", unit: "length" }, false);
+  }
+
+  if (name.includes("chauffag")) {
+    if (job.includes("entretien") || job.includes("dépannage") || job.includes("depannage")) {
+      return text("Le symptôme ou le dernier entretien", "Exemple : chaudière gaz qui se met en sécurité, dernier entretien il y a deux ans.", null, false, { legend: "L'installation", options: ["Chaudière gaz", "Chaudière fioul", "Pompe à chaleur", "Radiateurs électriques"] });
+    }
+    return text(
+      "Le chauffage actuel",
+      "Exemple : chaudière gaz de 20 ans, 8 radiateurs, maison sur deux niveaux.",
+      { label: "Surface à chauffer (m²)", hint: "La surface habitable du logement, pas le garage ni le jardin.", placeholder: "90", unit: "m2" },
+      false,
+    );
+  }
+
+  if (name.includes("serrur")) {
+    return text("La porte", "Exemple : porte palière en bois, cylindre bloqué, je suis dehors.", null, false, { legend: "La situation", options: ["Bloqué dehors", "Changer le cylindre", "Porte blindée", "Serrure multipoints"] });
+  }
+
+  if (name.includes("terrass")) {
+    return text("Le terrain", "Exemple : accès étroit, terre à évacuer, réseau inconnu.", { label: "Surface au sol à terrasser (m²)", hint: "La zone des engins, pas la surface de la maison.", placeholder: "40", unit: "m2" }, false);
+  }
+
+  if (name.includes("paysag")) {
+    return text("Le jardin aujourd'hui", "Exemple : pelouse fatiguée, pas d'arrosage, accès par le garage.", { label: "Surface de jardin concernée (m²)", hint: "La partie à traiter, pas la maison.", placeholder: "80", unit: "m2" }, false);
+  }
+
+  if (name.includes("architecte")) {
+    return text("Le programme", "Exemple : surélever d'un étage, deux chambres et une salle de bains.", { label: "Surface de plancher du projet (m²)", hint: "La surface créée ou transformée, pas forcément toute la maison.", placeholder: "40", unit: "m2" }, false);
+  }
+
+  if (name.includes("ravalement")) {
+    return text("La façade", "Exemple : crépi fissuré, maison de deux étages, rue passante.", { label: "Surface de façade (m²)", hint: "Les murs extérieurs. 10 m de large × 6 m de haut = 60 m². Pas la surface intérieure.", placeholder: "60", unit: "m2" }, true);
+  }
+
+  if (name.includes("ventilation")) {
+    return text("L'air aujourd'hui", "Exemple : pas de VMC, buée sur les vitres, moisissures dans la salle de bains.", { label: "Nombre de pièces humides", hint: "Cuisine, salles de bains et WC. Pas la surface du séjour.", placeholder: "3", unit: "count" }, false);
+  }
+
+  return text(
+    "Le chantier",
+    "Décrivez l'existant et le résultat voulu.",
+    { label: "Surface concernée (m²)", hint: "Précisez dans le texte s'il s'agit d'une pièce ou de tout le logement.", placeholder: "20", unit: "m2" },
+    false,
+  );
+}
+
+function parseBand(range: string): { low: number; high: number } | null {
+  const nums = (range.match(/\d[\d\s]*/g) ?? [])
+    .map((value) => parseInt(value.replace(/\s/g, ""), 10))
+    .filter((value) => !Number.isNaN(value));
+  if (nums.length < 2) return null;
+  return { low: nums[0], high: nums[1] };
+}
+
+export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, workTypes, prices }: Props) {
+  const [step, setStep] = useState(0);
   const [description, setDescription] = useState("");
-  const [workType, setWorkType] = useState(workTypes[0] ?? "Rénovation complète");
+  const [workType, setWorkType] = useState(workTypes[0] ?? "Travaux");
   const [surface, setSurface] = useState("");
   const [numberOfRooms, setNumberOfRooms] = useState("");
+  const [detailChoice, setDetailChoice] = useState("");
   const [budget, setBudget] = useState("5 000 € – 20 000 €");
+  const [when, setWhen] = useState(WHEN[0]);
   const [location, setLocation] = useState(defaultCity);
+  const [postalCode, setPostalCode] = useState("");
+  const [street, setStreet] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [comments, setComments] = useState("");
   const [estimate, setEstimate] = useState<EstimateResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const [vatChoice, setVatChoice] = useState<10 | 20 | null>(null);
 
-  const handleGetEstimate = async () => {
-    setError(null);
+  const asked = chantierAsk(tradeLabel, workType);
+  const pricesAreHt = tradeLabel.toLowerCase().includes("lectricien");
+  const bandIndex = Math.max(0, workTypes.indexOf(workType));
+  const band = prices[bandIndex] ?? prices[0];
+  const vatRate = vatChoice ?? (workType.toLowerCase().includes("nouvelle installation") ? 20 : 10);
+
+  useEffect(() => {
+    setSurface("");
+    setNumberOfRooms("");
+    setDetailChoice("");
+    setEstimate(null);
+  }, [workType]);
+  const money = (amount: number) => `${amount.toLocaleString("fr-FR")} €`;
+  const live = useMemo(() => {
+    const rate = 1 + vatRate / 100;
+    const asRange = (low: number, high: number) => {
+      const ttcLow = Math.round(low * rate);
+      const ttcHigh = Math.round(high * rate);
+      return {
+        ht: `${low.toLocaleString("fr-FR")} € – ${high.toLocaleString("fr-FR")} € HT`,
+        ttc: `${ttcLow.toLocaleString("fr-FR")} € – ${ttcHigh.toLocaleString("fr-FR")} € TTC`,
+      };
+    };
+    if (estimate?.rangeLow && estimate.rangeHigh) {
+      if (estimate.pricedAs === "published") {
+        return {
+          ht: `${estimate.rangeLow.toLocaleString("fr-FR")} € – ${estimate.rangeHigh.toLocaleString("fr-FR")} €`,
+          ttc: "Montant de la page citée, actualisé. Elle ne précise pas HT ou TTC.",
+        };
+      }
+      return asRange(estimate.rangeLow, estimate.rangeHigh);
+    }
+    const parsed = band ? parseBand(band.range) : null;
+    if (!parsed) return { ht: band?.range ?? "", ttc: "" };
+    const surfaceValue = parseInt(surface, 10);
+    const perSquare = Boolean(band?.range.includes("/ m²"));
+    const perWindow = Boolean(band?.range.includes("/ fenêtre"));
+    const factor = ((perSquare && asked.countsForPrice) || (perWindow && asked.scalesPrice)) && surfaceValue > 0 ? surfaceValue : 1;
+    const nice = (value: number) => (value >= 200 ? Math.round(value / 10) * 10 : Math.round(value));
+    const low = nice(parsed.low * factor);
+    const high = nice(parsed.high * factor);
+    const perSquareLabel = perSquare && factor === 1;
+    const perWindowLabel = perWindow && factor === 1;
+    if (!pricesAreHt) {
+      return {
+        ht: `${low.toLocaleString("fr-FR")} € – ${high.toLocaleString("fr-FR")} €${perSquareLabel ? " / m²" : perWindowLabel ? " / fenêtre" : ""}`,
+        ttc: perSquareLabel ? "Prix au mètre carré, avant actualisation par l'index." : perWindowLabel ? "Prix pour une fenêtre, avant actualisation par l'index." : "Montant publié, avant actualisation par l'index.",
+      };
+    }
+    const ranged = asRange(low, high);
+    if (!perSquareLabel) return ranged;
+    return { ht: `${ranged.ht} / m²`, ttc: "Prix au mètre carré, hors taxe." };
+  }, [estimate, band, surface, vatRate, pricesAreHt, asked.countsForPrice]);
+
+  const loadEstimate = async () => {
     setLoading(true);
     try {
       const res = await fetch("/api/estimate", {
@@ -39,210 +342,334 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
         body: JSON.stringify({
           description,
           workType,
-          surface: surface ? parseInt(surface, 10) : undefined,
+          surface: ((asked.countsForPrice && asked.measure?.unit === "m2") || asked.scalesPrice) && surface ? parseInt(surface, 10) : undefined,
           budget,
           trade: tradeLabel.toLowerCase(),
           city: location || cityLabel,
         }),
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || "Erreur lors de l'estimation.");
-      }
-      const data: EstimateResult = await res.json();
-      setEstimate(data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur inattendue.");
+      if (res.ok) setEstimate(await res.json());
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const needsMeasure = (asked.countsForPrice && asked.measure?.unit === "m2") || Boolean(asked.scalesPrice);
+
+  useEffect(() => {
+    if (!needsMeasure) return;
+    const value = parseInt(surface, 10);
+    if (!value) return;
+    const handle = setTimeout(() => {
+      void loadEstimate();
+    }, 400);
+    return () => clearTimeout(handle);
+  }, [surface, workType, needsMeasure]);
+
+  const goNext = () => {
+    if (asked.countsForPrice && asked.measure?.unit === "m2" && !(parseInt(surface, 10) > 0)) setEstimate(null);
+    else void loadEstimate();
+    setStep((current) => Math.min(current + 1, STEPS.length - 1));
+  };
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     void (async () => {
       setSubmitError(null);
       setSubmitSuccess(null);
+      if (firstName.trim().length < 2 || lastName.trim().length < 2) {
+        setSubmitError("Indiquez votre prénom et votre nom.");
+        return;
+      }
+      if (!/^\d{5}$/.test(postalCode)) {
+        setSubmitError("Le code postal doit comporter 5 chiffres.");
+        return;
+      }
+      if (phone.replace(/\D/g, "").length < 10) {
+        setSubmitError("Indiquez un numéro de téléphone à 10 chiffres.");
+        return;
+      }
       setSubmitting(true);
       try {
-        let descToSend = description;
-        if ((workType === "Rénovation complète" || workType === "Rénovation partielle" || workType === "Rénovation lourde") && (surface || numberOfRooms)) {
-          const parts: string[] = [];
-          if (surface) parts.push(`Surface du logement : ${surface} m²`);
-          if (numberOfRooms) parts.push(`Nombre de pièces : ${numberOfRooms}`);
-          descToSend = parts.join(". ") + (description.trim() ? "\n\n" + description : "");
-        }
-        if (comments.trim()) {
-          descToSend += (descToSend ? "\n\n" : "") + "Commentaires : " + comments.trim();
-        }
+        const details = [
+          `Type : ${workType}`,
+          detailChoice ? `Précision : ${detailChoice}` : "",
+          surface && asked.measure ? `${asked.measure.label} : ${surface}` : "",
+          numberOfRooms && asked.roomsLabel ? `${asked.roomsLabel} : ${numberOfRooms}` : "",
+          `Délai : ${when}`,
+          publishedView ? "" : `TVA retenue : ${vatRate} %`,
+          description.trim(),
+        ].filter(Boolean).join("\n");
         const res = await fetch("/api/leads", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            description: descToSend,
+            description: details,
             workType,
-            surface: surface ? parseInt(surface, 10) : undefined,
+            surface: ((asked.countsForPrice && asked.measure?.unit === "m2") || asked.scalesPrice) && surface ? parseInt(surface, 10) : undefined,
             budget,
             trade: tradeLabel.toLowerCase(),
             city: location || cityLabel,
+            firstName,
+            lastName,
             email,
             phone,
+            postalCode,
+            street,
           }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.message || "Erreur lors de l'enregistrement de votre demande.");
-        }
-        setSubmitSuccess("Votre demande de devis a bien été enregistrée. Des artisans qualifiés pourront vous contacter.");
-      } catch (e) {
-        setSubmitError(
-          e instanceof Error
-            ? e.message
-            : "Erreur inattendue lors de l'envoi de la demande de devis.",
-        );
+        if (!res.ok) throw new Error(data.message || "La demande n'a pas pu être enregistrée.");
+        setSubmitSuccess("Votre demande est enregistrée. Les artisans intéressés pourront vous écrire.");
+      } catch (error) {
+        setSubmitError(error instanceof Error ? error.message : "Envoi impossible pour le moment.");
       } finally {
         setSubmitting(false);
       }
     })();
   };
 
-  const hasCoreInfos = description.trim().length > 0 && email.trim().length > 0 && (cityLabel || location.trim().length > 0);
-
-  const isRénovationGlobale = ["Rénovation complète", "Rénovation partielle", "Rénovation lourde", "Rafraîchissement"].includes(workType);
-  const isSurfaceWalls = ["peintre", "plâtrier", "plastrier"].includes(tradeLabel.toLowerCase());
-  const surfaceLabel = isRénovationGlobale
-    ? "Surface du logement (m²)"
-    : "Surface à traiter (m²)";
-  const surfaceHint = isRénovationGlobale
-    ? "Surface plancher au sol du logement."
-    : isSurfaceWalls
-      ? "Surface des murs, plafonds et/ou sols à peindre ou enduire."
-      : "Surface concernée, en m².";
+  const canContinue =
+    (step === 0 && Boolean(workType)) ||
+    step === 1 ||
+    (step === 2 && (location.trim().length > 0 || Boolean(cityLabel)) && /^\d{5}$/.test(postalCode));
+  const publishedView = estimate?.pricedAs === "published" || (!estimate && !pricesAreHt);
+  const measureText = surface && asked.measure ? `${asked.measure.label.replace(/ \(.*\)$/, "")} : ${surface}${asked.measure.unit === "m2" ? " m²" : ""}` : "";
 
   return (
     <form className="quote-form" onSubmit={handleSubmit}>
-      <div className="quote-form-head">
-        <h2>Votre demande</h2>
-        <p>Gratuit pour vous. Le devis définitif est celui de l&apos;artisan.</p>
+      <p className="quote-picked">
+        <strong>{tradeLabel}</strong>
+        <span>{location || cityLabel || "Ville à préciser"}</span>
+        <span>{workType}</span>
+      </p>
+      <div className="wizard-top">
+        <ol className="wizard-steps">
+          {STEPS.map((label, index) => (
+            <li key={label} className={index === step ? "is-current" : index < step ? "is-done" : ""}>
+              <span>{index + 1}</span>
+              {label}
+            </li>
+          ))}
+        </ol>
+        <div className="live-range">
+          <span>{publishedView ? (estimate ? "Fourchette publiée, actualisée" : "Fourchette publiée") : "Fourchette hors taxe"}</span>
+          <strong>{live.ht}</strong>
+          <span>
+            {publishedView
+              ? `${live.ttc ? `${live.ttc.replace(/\.$/, "")}. ` : ""}${band?.label ?? workType}.`
+              : `TVA ${vatRate} % · ${(live.ttc || "TTC selon le taux").replace(/\.$/, "")}. ${band?.label ?? workType}.`}
+          </span>
+        </div>
+        {publishedView ? null : <div className="vat-switch">
+          <button type="button" className={vatRate === 10 ? "is-selected" : ""} onClick={() => setVatChoice(10)}>
+            TVA 10 % · logement de plus de 2 ans
+          </button>
+          <button type="button" className={vatRate === 20 ? "is-selected" : ""} onClick={() => setVatChoice(20)}>
+            TVA 20 % · logement de moins de 2 ans
+          </button>
+        </div>}
       </div>
 
-      <label>
-        Décrivez le chantier
-        <textarea
-          placeholder="État actuel, résultat voulu, contraintes d'accès ou de délai."
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          required
-        />
-      </label>
+      {step === 0 && (
+        <fieldset className="choice-grid">
+          <legend>Quel est le chantier ?</legend>
+          {workTypes.map((type, index) => (
+            <button
+              key={type}
+              type="button"
+              className={type === workType ? "choice is-selected" : "choice"}
+              onClick={() => setWorkType(type)}
+            >
+              <strong>{type}</strong>
+              <span>{prices[index]?.range}{pricesAreHt && prices[index]?.range.includes("€") ? " HT" : ""}</span>
+            </button>
+          ))}
+        </fieldset>
+      )}
 
-      <div className="quote-grid">
-        <label>
-          Type de travaux
-          <select value={workType} onChange={(e) => setWorkType(e.target.value)}>
-            {workTypes.map((type) => (
-              <option key={type}>{type}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {surfaceLabel}
-          <input
-            inputMode="decimal"
-            placeholder={isSurfaceWalls ? "45" : "65"}
-            value={surface}
-            onChange={(e) => setSurface(e.target.value)}
-          />
-          <span>{surfaceHint}</span>
-        </label>
-        {isRénovationGlobale && (
-          <label>
-            Nombre de pièces
-            <input
-              inputMode="numeric"
-              placeholder="4"
-              value={numberOfRooms}
-              onChange={(e) => setNumberOfRooms(e.target.value)}
-            />
+      {step === 1 && (
+        <div className="quote-grid">
+          {asked.choices && (
+            <fieldset className="choice-grid span-2">
+              <legend>{asked.choices.legend}</legend>
+              {asked.choices.options.map((option) => (
+                <button key={option} type="button" className={option === detailChoice ? "choice is-selected" : "choice"} onClick={() => setDetailChoice(option)}>
+                  <strong>{option}</strong>
+                </button>
+              ))}
+            </fieldset>
+          )}
+          {asked.measure && (
+            <label className={asked.roomsLabel ? "" : "span-2"}>
+              {asked.measure.label}
+              <input inputMode={asked.measure.unit === "length" ? "decimal" : "numeric"} placeholder={asked.measure.placeholder} value={surface} onChange={(event) => setSurface(event.target.value)} />
+              <span>{asked.measure.hint}</span>
+            </label>
+          )}
+          {asked.roomsLabel && (
+            <label>
+              {asked.roomsLabel}
+              <input inputMode="numeric" placeholder="3" value={numberOfRooms} onChange={(event) => setNumberOfRooms(event.target.value)} />
+              <span>{asked.roomsHint}</span>
+            </label>
+          )}
+          <label className="span-2">
+            {asked.textLabel}
+            <textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder={asked.textHint} />
           </label>
-        )}
-        <label>
-          Budget visé
-          <select value={budget} onChange={(e) => setBudget(e.target.value)}>
-            <option>Moins de 5 000 €</option>
-            <option>5 000 € – 20 000 €</option>
-            <option>Plus de 20 000 €</option>
-          </select>
-        </label>
-        <label>
-          Ville ou commune
-          <input
-            placeholder={cityLabel || "Lyon"}
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            required={!cityLabel}
-          />
-        </label>
-        <label>
-          E-mail
-          <input
-            type="email"
-            required
-            placeholder="vous@exemple.fr"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
-        <label>
-          Téléphone
-          <input
-            placeholder="06 12 34 56 78"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-        </label>
-      </div>
+        </div>
+      )}
 
-      <label>
-        Précision utile
-        <textarea
-          placeholder="Copropriété, occupation des lieux, matériaux déjà choisis…"
-          value={comments}
-          onChange={(e) => setComments(e.target.value)}
-        />
-      </label>
+      {step === 2 && (
+        <div className="quote-grid">
+          <label>
+            Ville ou commune
+            <input required={!cityLabel} value={location} placeholder={cityLabel || "Lyon"} onChange={(event) => setLocation(event.target.value)} />
+          </label>
+          <label>
+            Code postal
+            <input inputMode="numeric" required maxLength={5} value={postalCode} placeholder="75011" onChange={(event) => setPostalCode(event.target.value.replace(/\D/g, "").slice(0, 5))} />
+            <span>Les 5 chiffres, pour trouver un artisan du secteur.</span>
+          </label>
+          <label className="span-2">
+            Adresse du chantier, facultative
+            <input value={street} placeholder="12 rue des Martyrs" maxLength={160} onChange={(event) => setStreet(event.target.value)} />
+            <span>Numéro et rue. Ils ne sont transmis qu&apos;à un professionnel sélectionné.</span>
+          </label>
+          <label>
+            Budget visé
+            <select value={budget} onChange={(event) => setBudget(event.target.value)}>
+              <option>Moins de 5 000 €</option>
+              <option>5 000 € – 20 000 €</option>
+              <option>Plus de 20 000 €</option>
+            </select>
+          </label>
+          <fieldset className="choice-grid span-2">
+            <legend>Quand ?</legend>
+            {WHEN.map((item) => (
+              <button key={item} type="button" className={item === when ? "choice is-selected" : "choice"} onClick={() => setWhen(item)}>
+                <strong>{item}</strong>
+              </button>
+            ))}
+          </fieldset>
+        </div>
+      )}
 
-      <div className="quote-actions">
-        <button className="home-btn" type="submit" disabled={submitting}>
-          {submitting ? "Envoi…" : "Envoyer ma demande"}
-        </button>
-        <button className="quote-secondary" type="button" onClick={handleGetEstimate} disabled={loading || !hasCoreInfos}>
-          {loading ? "Calcul…" : "Voir une estimation"}
-        </button>
-      </div>
+      {step === 3 && (
+        <div className="quote-grid">
+          <label>
+            Prénom
+            <input required autoComplete="given-name" value={firstName} placeholder="Camille" onChange={(event) => setFirstName(event.target.value)} />
+          </label>
+          <label>
+            Nom
+            <input required autoComplete="family-name" value={lastName} placeholder="Martin" onChange={(event) => setLastName(event.target.value)} />
+          </label>
+          <label>
+            E-mail
+            <input type="email" required autoComplete="email" value={email} placeholder="vous@exemple.fr" onChange={(event) => setEmail(event.target.value)} />
+          </label>
+          <label>
+            Téléphone
+            <input type="tel" required autoComplete="tel" value={phone} placeholder="06 12 34 56 78" onChange={(event) => setPhone(event.target.value)} />
+            <span>C&apos;est par ce numéro que l&apos;artisan rappelle.</span>
+          </label>
+          <p className="span-2 quote-recap">
+            {tradeLabel} · {workType}
+            {detailChoice ? ` · ${detailChoice}` : ""}
+            {" · "}
+            {location || cityLabel || "ville à préciser"} {postalCode} · {when}
+            {measureText ? ` · ${measureText}` : ""}
+          </p>
+          <p className="span-2">L&apos;estimation est gratuite, et les devis aussi. Le nom, le téléphone, l&apos;e-mail et la rue ne sont visibles que par un professionnel sélectionné.</p>
+        </div>
+      )}
 
-      {error && <p className="quote-error">{error}</p>}
+      {estimate && step === 3 && (
+        <div className="quote-estimate">
+          <p>Détail indicatif</p>
+          {estimate.rangeLow && estimate.rangeHigh ? (
+            <ul>
+              <li>
+                <span>Bas de fourchette</span>
+                <strong>{money(estimate.rangeLow)}{estimate.pricedAs === "published" ? "" : " HT"}</strong>
+              </li>
+              <li>
+                <span>Haut de fourchette</span>
+                <strong>{money(estimate.rangeHigh)}{estimate.pricedAs === "published" ? "" : " HT"}</strong>
+              </li>
+              {estimate.pricedAs !== "published" && (
+                <li>
+                  <span>TVA {vatRate} %</span>
+                  <strong>
+                    {money(Math.round(estimate.rangeLow * vatRate / 100))} – {money(Math.round(estimate.rangeHigh * vatRate / 100))}
+                  </strong>
+                </li>
+              )}
+            </ul>
+          ) : estimate.lines.length > 0 ? (
+            <ul>
+              {estimate.lines.map((line) => (
+                <li key={line.label}>
+                  <span>{line.label}</span>
+                  <strong>{money(line.amount)} HT</strong>
+                </li>
+              ))}
+              <li>
+                <span>TVA {vatRate} %</span>
+                <strong>{money(Math.round(estimate.total * vatRate / 100))}</strong>
+              </li>
+            </ul>
+          ) : null}
+          {estimate.rangeLow && estimate.rangeHigh ? (
+            <p className="quote-estimate-total">
+              <span>{estimate.pricedAs === "published" ? "Fourchette actualisée" : "Total TTC"}</span>
+              <strong>
+                {estimate.pricedAs === "published"
+                  ? `${money(estimate.rangeLow)} – ${money(estimate.rangeHigh)}`
+                  : `${money(Math.round(estimate.rangeLow * (1 + vatRate / 100)))} – ${money(Math.round(estimate.rangeHigh * (1 + vatRate / 100)))}`}
+              </strong>
+            </p>
+          ) : estimate.lines.length > 0 ? (
+            <p className="quote-estimate-total">
+              <span>Total TTC</span>
+              <strong>{money(Math.round(estimate.total * (1 + vatRate / 100)))}</strong>
+            </p>
+          ) : null}
+          {estimate.basis && <span>{estimate.basis}</span>}
+          {estimate.sourceUrl && (
+            <a className="quote-source" href={estimate.sourceUrl} target="_blank" rel="noreferrer">
+              {estimate.sourceTitle || "Source du barème"}
+            </a>
+          )}
+          {estimate.indexNote && (
+            <a className="quote-source" href={estimate.indexNote} target="_blank" rel="noreferrer">
+              Série INSEE de ce métier
+            </a>
+          )}
+        </div>
+      )}
+
       {submitError && <p className="quote-error">{submitError}</p>}
       {submitSuccess && <p className="quote-success">{submitSuccess}</p>}
 
-      {estimate && (
-        <div className="quote-estimate">
-          <p>Estimation indicative</p>
-          <ul>
-            {estimate.lines.map((line) => (
-              <li key={line.label}>
-                <span>{line.label}</span>
-                <strong>{line.amount.toLocaleString("fr-FR")} €</strong>
-              </li>
-            ))}
-          </ul>
-          <p className="quote-estimate-total">
-            <span>Total estimatif</span>
-            <strong>{estimate.total.toLocaleString("fr-FR")} €</strong>
-          </p>
-          <span>Ordre de grandeur à partir de moyennes. Ce n&apos;est pas le devis de l&apos;artisan.</span>
-        </div>
-      )}
+      <div className="quote-actions">
+        {step > 0 && (
+          <button className="quote-secondary" type="button" onClick={() => setStep((current) => current - 1)}>
+            Retour
+          </button>
+        )}
+        {step < 3 ? (
+          <button className="home-btn" type="button" onClick={goNext} disabled={!canContinue}>
+            Continuer
+          </button>
+        ) : (
+          <button className="home-btn" type="submit" disabled={submitting || loading}>
+            {submitting ? "Envoi…" : "Recevoir mes devis gratuits"}
+          </button>
+        )}
+      </div>
     </form>
   );
 }

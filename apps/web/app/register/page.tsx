@@ -58,9 +58,9 @@ export default function RegisterPage() {
 
   return (
     <div className="home">
-      <SiteHeader />
+      <SiteHeader audience="artisan" ctaHref="#compte" />
       <main className="auth-main">
-        <form className="quote-form" onSubmit={handleSubmit}>
+        <form id="compte" className="quote-form" onSubmit={handleSubmit}>
           <div className="quote-form-head">
             <h1>Compte artisan</h1>
             <p>Vous recevez les demandes de votre métier, dans votre ville.</p>

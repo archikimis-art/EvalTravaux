@@ -72,9 +72,13 @@ model Lead {
   title           String
   description     String
   trade           String           // métier demandé
-  city            String
-  contactEmail    String?
-  contactPhone    String?
+  city              String
+  contactFirstName String?
+  contactLastName  String?
+  contactEmail     String?
+  contactPhone     String?
+  postalCode       String?
+  streetAddress    String?
   surface         Int?
   budgetMin       Int?
   budgetMax       Int?

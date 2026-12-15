@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TRADES, type TradeProfile } from "../../config/trades";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
+import { AdSlot } from "../components/AdSlot";
 import { DevisFormWithEstimate } from "./DevisFormWithEstimate";
 
 type Props = {
@@ -30,7 +31,7 @@ export function QuoteView({ trade, cityLabel }: Props) {
             )}
           </p>
           <h1>{title}</h1>
-          <p>{trade.short} Décrivez le chantier{cityLabel ? ` à ${cityLabel}` : ""}, puis envoyez la demande.</p>
+          <p>Une estimation gratuite de vos travaux{cityLabel ? ` à ${place}` : ""}, établie à partir de vos données. Ensuite, jusqu&apos;à 5 devis gratuits d&apos;artisans et de professionnels sélectionnés.</p>
         </div>
       </section>
 
@@ -40,12 +41,17 @@ export function QuoteView({ trade, cityLabel }: Props) {
           cityLabel={cityLabel ?? ""}
           defaultCity={cityLabel ?? ""}
           workTypes={trade.workTypes}
+          prices={trade.prices}
         />
 
         <aside className="quote-side">
           <section className="quote-card">
-            <h2>Ordres de grandeur</h2>
-            <p>Repères pour {trade.label.toLowerCase()}{cityLabel ? ` à ${cityLabel}` : ""}. Le prix réel dépend de l&apos;accès, des matériaux et de l&apos;état du bien.</p>
+            <h2>Votre repère de prix</h2>
+            <p>Ces montants situent un {trade.label.toLowerCase()}{cityLabel ? ` à ${cityLabel}` : ""}. Ils bougent avec vos réponses et l&apos;indice du métier.</p>
+            <p>{trade.slug === "electricien"
+              ? "Source : maison.fr du 7 novembre 2023, prix hors taxe, index BT47 électricité."
+              : "Source : Ootravaux, mis à jour le 15 avril 2026. La page ne précise pas si les montants sont HT ou TTC, donc le formulaire n'ajoute pas une TVA par-dessus."}</p>
+            <p><Link href={`/artisans?metier=${trade.slug}`}>Professionnels {trade.label.toLowerCase()} sélectionnés</Link></p>
             <ul className="quote-prices">
               {trade.prices.map((band) => (
                 <li key={band.label}>
@@ -69,17 +75,18 @@ export function QuoteView({ trade, cityLabel }: Props) {
             <h2>Questions fréquentes</h2>
             <details open>
               <summary>C&apos;est gratuit ?</summary>
-              <p>Oui pour le particulier. L&apos;artisan répond s&apos;il peut prendre le chantier.</p>
+              <p>Oui. L&apos;estimation est gratuite, et les devis aussi. Ils viennent de professionnels sélectionnés.</p>
             </details>
             <details>
               <summary>Combien de devis ?</summary>
-              <p>La demande vise jusqu&apos;à cinq artisans du métier, autour de {place}.</p>
+              <p>Jusqu&apos;à 5 devis gratuits, auprès de professionnels sélectionnés autour de {place}.</p>
             </details>
             <details>
               <summary>L&apos;estimation est-elle un devis ?</summary>
-              <p>Non. C&apos;est une fourchette. Seul l&apos;artisan engage un prix.</p>
+              <p>Non. C&apos;est une estimation gratuite, une fourchette. Seul l&apos;artisan engage un prix.</p>
             </details>
           </section>
+          <AdSlot />
         </aside>
       </div>
 

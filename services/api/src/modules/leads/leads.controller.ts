@@ -8,8 +8,12 @@ class CreateLeadDto {
   description!: string;
   trade!: string;
   city!: string;
+  contactFirstName?: string;
+  contactLastName?: string;
   contactEmail?: string;
   contactPhone?: string;
+  postalCode?: string;
+  streetAddress?: string;
   surface?: number;
   budgetMin?: number;
   budgetMax?: number;
