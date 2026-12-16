@@ -1,22 +1,62 @@
 import Link from "next/link";
+import { SEO_CITIES, cityName } from "../../config/seo";
 import { TRADES, type TradeProfile } from "../../config/trades";
+import { SITE_NAME, SITE_URL } from "../../lib/site";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { AdSlot } from "../components/AdSlot";
+import { JsonLd } from "../components/JsonLd";
 import { DevisFormWithEstimate } from "./DevisFormWithEstimate";
 import { ObservedPrices } from "./ObservedPrices";
 
 type Props = {
   trade: TradeProfile;
   cityLabel?: string;
+  citySlug?: string;
 };
 
-export function QuoteView({ trade, cityLabel }: Props) {
+export function QuoteView({ trade, cityLabel, citySlug }: Props) {
   const place = cityLabel || "votre ville";
   const title = cityLabel ? `Devis ${trade.label.toLowerCase()} à ${cityLabel}` : `Devis ${trade.label.toLowerCase()}`;
+  const path = citySlug ? `/devis/${trade.slug}/${citySlug}` : `/devis/${trade.slug}`;
   const others = TRADES.filter((item) => item.slug !== trade.slug).slice(0, 6);
+  const faq = [
+    { q: "C'est gratuit ?", a: "Oui. L'estimation est gratuite, et les devis aussi. Ils viennent de professionnels sélectionnés." },
+    { q: "Combien de devis ?", a: `Jusqu'à 5 devis gratuits, auprès de professionnels sélectionnés autour de ${place}.` },
+    { q: "L'estimation est-elle un devis ?", a: "Non. C'est une estimation gratuite, une fourchette. Seul l'artisan engage un prix." },
+  ];
 
   return (
     <div className="home">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Accueil", item: SITE_URL },
+              { "@type": "ListItem", position: 2, name: trade.label, item: `${SITE_URL}/devis/${trade.slug}` },
+              ...(cityLabel ? [{ "@type": "ListItem", position: 3, name: cityLabel, item: `${SITE_URL}${path}` }] : []),
+            ],
+          },
+          {
+            "@type": "Service",
+            name: title,
+            serviceType: `Devis ${trade.label.toLowerCase()}`,
+            url: `${SITE_URL}${path}`,
+            areaServed: cityLabel || "France",
+            provider: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+            offers: { "@type": "Offer", price: "0", priceCurrency: "EUR", description: "Estimation gratuite, puis jusqu'à 5 devis gratuits" },
+          },
+          {
+            "@type": "FAQPage",
+            mainEntity: faq.map((item) => ({
+              "@type": "Question",
+              name: item.q,
+              acceptedAnswer: { "@type": "Answer", text: item.a },
+            })),
+          },
+        ],
+      }} />
       <SiteHeader />
       <section className="quote-hero">
         <div className="quote-wrap">
@@ -73,27 +113,38 @@ export function QuoteView({ trade, cityLabel }: Props) {
           <section className="quote-card">
             <h2>Questions fréquentes</h2>
             <details open>
-              <summary>C&apos;est gratuit ?</summary>
-              <p>Oui. L&apos;estimation est gratuite, et les devis aussi. Ils viennent de professionnels sélectionnés.</p>
+              <summary>{faq[0].q}</summary>
+              <p>{faq[0].a}</p>
             </details>
             <details>
-              <summary>Combien de devis ?</summary>
-              <p>Jusqu&apos;à 5 devis gratuits, auprès de professionnels sélectionnés autour de {place}.</p>
+              <summary>{faq[1].q}</summary>
+              <p>{faq[1].a}</p>
             </details>
             <details>
-              <summary>L&apos;estimation est-elle un devis ?</summary>
-              <p>Non. C&apos;est une estimation gratuite, une fourchette. Seul l&apos;artisan engage un prix.</p>
+              <summary>{faq[2].q}</summary>
+              <p>{faq[2].a}</p>
             </details>
           </section>
           <AdSlot />
         </aside>
       </div>
 
+      {!cityLabel && (
+        <section className="quote-wrap quote-others">
+          <h2>Devis {trade.label.toLowerCase()} par ville</h2>
+          <div>
+            {SEO_CITIES.map((city) => (
+              <Link key={city} href={`/devis/${trade.slug}/${city}`}>{cityName(city)}</Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="quote-wrap quote-others">
         <h2>Autres métiers{cityLabel ? ` à ${cityLabel}` : ""}</h2>
         <div>
           {others.map((item) => (
-            <Link key={item.slug} href={cityLabel ? `/devis/${item.slug}/${cityLabel.toLowerCase()}` : `/devis/${item.slug}`}>
+            <Link key={item.slug} href={citySlug ? `/devis/${item.slug}/${citySlug}` : `/devis/${item.slug}`}>
               {item.label}
             </Link>
           ))}

@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
 import { AdConsent } from "./components/AdSlot";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../lib/site";
 import "./globals.css";
+
 export const metadata: Metadata = {
-  title: "EvalTravaux – Marketplace travaux",
-  description:
-    "Une estimation gratuite de vos travaux, établie à partir de vos données. Ensuite, jusqu'à 5 devis gratuits d'artisans et de professionnels sélectionnés.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Devis travaux gratuits | EvalTravaux",
+    template: "%s | EvalTravaux",
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    url: "/",
+    siteName: SITE_NAME,
+    title: "Devis travaux gratuits",
+    description: SITE_DESCRIPTION,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout(props: { children: React.ReactNode }) {

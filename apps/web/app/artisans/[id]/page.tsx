@@ -12,7 +12,7 @@ type Props = { params: { id: string } };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const record = /^[a-zA-Z0-9_-]{8,40}$/.test(params.id) ? await getRecord(params.id) : null;
   const pub = record ? toPublic(record) : null;
-  return { title: pub ? `${pub.companyName} – EvalTravaux` : "Artisan – EvalTravaux" };
+  return { title: pub ? pub.companyName : "Professionnel", robots: { index: Boolean(pub), follow: Boolean(pub) } };
 }
 
 export default async function ArtisanPage({ params }: Props) {

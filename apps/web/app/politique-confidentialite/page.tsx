@@ -2,7 +2,8 @@ import Link from "next/link";
 import { BackArrow } from "../components/BackArrow";
 
 export const metadata = {
-  title: "Politique de confidentialité – EvalTravaux",
+  title: "Politique de confidentialité",
+  alternates: { canonical: "/politique-confidentialite" },
   description: "Politique de confidentialité et protection des données personnelles sur EvalTravaux.",
 };
 

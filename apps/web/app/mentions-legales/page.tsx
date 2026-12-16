@@ -2,7 +2,8 @@ import Link from "next/link";
 import { BackArrow } from "../components/BackArrow";
 
 export const metadata = {
-  title: "Mentions légales – EvalTravaux",
+  title: "Mentions légales",
+  alternates: { canonical: "/mentions-legales" },
   description: "Mentions légales du site EvalTravaux.",
 };
 

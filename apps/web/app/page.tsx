@@ -1,25 +1,41 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./components/SiteChrome";
 import { HomeStart } from "./HomeStart";
 import { AdSlot } from "./components/AdSlot";
+import { JsonLd } from "./components/JsonLd";
 import { listHighlighted } from "../lib/showcase";
 import { TRADES as TRADE_PROFILES } from "../config/trades";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../lib/site";
 
-const TRADES = [
-  { slug: "plombier", label: "Plomberie", detail: "Dépannage, salle de bains, eau chaude" },
-  { slug: "electricien", label: "Électricité", detail: "Dépannage, tableau, rénovation" },
-  { slug: "renovation", label: "Rénovation", detail: "Coûts observés en maison" },
-  { slug: "peintre", label: "Peinture", detail: "Murs, papier peint, portes" },
-  { slug: "couvreur", label: "Toiture", detail: "Fuite, réfection, toiture complète" },
-  { slug: "chauffagiste", label: "Chauffage", detail: "Chaudière, poêle, pompe à chaleur" },
-  { slug: "menuisier", label: "Menuiserie", detail: "Fenêtres et portes" },
-  { slug: "macon", label: "Maçonnerie", detail: "Mur, dalle, ouverture, terrasse" },
-];
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { title: "Devis travaux gratuits", description: SITE_DESCRIPTION, url: "/" },
+};
 
 export default async function HomePage() {
   const artisans = await listHighlighted();
   return (
     <div className="home">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            name: SITE_NAME,
+            url: SITE_URL,
+            email: "contact@evaltravaux.fr",
+            description: SITE_DESCRIPTION,
+          },
+          {
+            "@type": "WebSite",
+            name: SITE_NAME,
+            url: SITE_URL,
+            inLanguage: "fr-FR",
+            description: SITE_DESCRIPTION,
+          },
+        ],
+      }} />
       <SiteHeader />
 
       <section className="home-hero">
@@ -94,10 +110,10 @@ export default async function HomePage() {
         <h2>Choisissez le chantier</h2>
         <p className="sub">Chaque métier ouvre son formulaire. La fourchette arrive avec vos réponses.</p>
         <div className="home-trades">
-          {TRADES.map((trade) => (
+          {TRADE_PROFILES.map((trade) => (
             <Link key={trade.slug} href={`/devis/${trade.slug}`} className="home-trade">
               <strong>{trade.label}</strong>
-              <span>{trade.detail}</span>
+              <span>{trade.short}</span>
               <em>Estimer</em>
             </Link>
           ))}

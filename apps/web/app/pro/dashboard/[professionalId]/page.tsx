@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { DashboardClient } from "./DashboardClient";
+
+export const metadata: Metadata = {
+  title: "Espace artisan",
+  robots: { index: false, follow: false },
+};
 
 type Props = {
   params: {

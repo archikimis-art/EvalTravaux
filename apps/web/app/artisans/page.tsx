@@ -8,8 +8,9 @@ import { TRADES } from "../../config/trades";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Artisans vérifiés – EvalTravaux",
-  description: "Professionnels sélectionnés par EvalTravaux.",
+  title: "Professionnels sélectionnés",
+  description: "Professionnels sélectionnés par EvalTravaux. Le badge RGE, quand il est là, vient de l'annuaire ADEME.",
+  alternates: { canonical: "/artisans" },
 };
 
 function tradeLabel(slug: string): string {

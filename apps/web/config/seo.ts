@@ -42,6 +42,29 @@ export const SEO_CITIES = [
 export type SeoTrade = (typeof SEO_TRADES)[number];
 export type SeoCity = (typeof SEO_CITIES)[number];
 
+const CITY_NAMES: Record<string, string> = {
+  paris: "Paris",
+  lyon: "Lyon",
+  marseille: "Marseille",
+  lille: "Lille",
+  bordeaux: "Bordeaux",
+  toulouse: "Toulouse",
+  nice: "Nice",
+  nantes: "Nantes",
+  strasbourg: "Strasbourg",
+  montpellier: "Montpellier",
+  rennes: "Rennes",
+  grenoble: "Grenoble",
+  dijon: "Dijon",
+  angers: "Angers",
+};
+
+export function cityName(slug: string): string {
+  const known = CITY_NAMES[slug.trim().toLowerCase()];
+  if (known) return known;
+  return slug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 /** Génère tous les slugs metier-ville pour generateStaticParams (ISR).
  * Le segment [metier]-[ville] produit un seul param "metier-ville" en Next.js. */
 export function getDevisSlugs(): { "metier-ville": string }[] {

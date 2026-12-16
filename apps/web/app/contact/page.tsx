@@ -2,7 +2,8 @@ import Link from "next/link";
 import { BackArrow } from "../components/BackArrow";
 
 export const metadata = {
-  title: "Contact – EvalTravaux",
+  title: "Contact",
+  alternates: { canonical: "/contact" },
   description: "Contactez l'équipe EvalTravaux pour toute question sur nos services de devis travaux.",
 };
 
