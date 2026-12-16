@@ -427,6 +427,11 @@ a { text-decoration: none; color: inherit; }
 .dash-stat span { color: #64748b; font-size: 13px; }
 .dash-stat strong { display: block; margin-top: 6px; font-size: 1.7rem; color: #0f2b46; }
 .dash-grid { display: grid; grid-template-columns: 1.5fr 0.8fr; gap: 16px; margin-top: 16px; }
+.observatory { margin-top: 16px; }
+.observatory .own-lines { display: grid; gap: 8px; }
+.observatory .own-lines article { border-top: 1px solid #e2e8f0; padding-top: 8px; }
+.quote-form label.consent-line { display: flex; align-items: flex-start; font-weight: 500; color: #334155; }
+.quote-form label.consent-line input { width: auto; margin-top: 3px; padding: 0; }
 .lead-row { border-top: 1px solid #e2e8f0; padding: 12px 0; }
 .lead-row p { margin: 4px 0 0; color: #475569; }
 .lead-lock { color: #9a3412; font-weight: 600; }

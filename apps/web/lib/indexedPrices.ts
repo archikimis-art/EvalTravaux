@@ -1,3 +1,5 @@
+import { observationStatus } from "./priceObservatory";
+
 export type IndexedEstimate = {
   lines: { label: string; amount: number }[];
   total: number;
@@ -7,8 +9,13 @@ export type IndexedEstimate = {
   sourceUrl: string;
   sourceTitle: string;
   indexNote: string;
-  pricedAs: "ht" | "published";
+  pricedAs: "ht" | "published" | "observation";
   forWork: string;
+  perUnit?: string;
+  sampleSize?: number;
+  period?: string;
+  observationCount?: number;
+  observationNeeded?: number;
 };
 
 type Observation = { period: string; value: number; published: string };
@@ -207,7 +214,42 @@ export async function indexedEstimate(input: {
     .sort((left, right) => (right.work?.length ?? 0) - (left.work?.length ?? 0))[0];
   const asked = input.workType ?? "";
   if (!item || item.low === undefined || item.high === undefined) {
-    return emptyResult(item?.what || NO_OFFICIAL, asked);
+    const status = await observationStatus(trade, asked);
+    if (status.published) {
+      const published = status.published;
+      const perUnit = published.unit === "forfait" ? "" : published.unit;
+      const place = perUnit ? `par ${perUnit}` : "pour le chantier";
+      return {
+        lines: [
+          { label: "Quart bas", amount: published.low },
+          { label: "Médiane", amount: published.median },
+          { label: "Quart haut", amount: published.high },
+        ],
+        total: published.median,
+        rangeLow: published.low,
+        rangeHigh: published.high,
+        basis: `Observation EvalTravaux, ${published.period} (${published.periodStart} au ${published.periodEnd}), ${published.count} devis d'artisans, hors taxe ${place}. Calculée le ${published.computedOn}. Ce n'est pas un prix officiel.`,
+        sourceUrl: "",
+        sourceTitle: "",
+        indexNote: "",
+        pricedAs: "observation",
+        forWork: asked,
+        perUnit,
+        sampleSize: published.count,
+        period: published.period,
+        observationCount: published.count,
+        observationNeeded: status.needed,
+      };
+    }
+    const waiting = emptyResult(item?.what || NO_OFFICIAL, asked);
+    if (status.unit) {
+      waiting.basis = `${waiting.basis} Observation EvalTravaux, trimestre ${status.period} : ${status.count} devis d'artisans sur ${status.needed} requis. Aucun montant n'est affiché.`;
+      waiting.observationCount = status.count;
+      waiting.observationNeeded = status.needed;
+      waiting.period = status.period;
+      waiting.perUnit = status.unit === "forfait" ? "" : status.unit;
+    }
+    return waiting;
   }
   if (item.source === "sdes") {
     return {

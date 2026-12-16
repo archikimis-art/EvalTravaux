@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
+import { ObservatoryForm } from "./ObservatoryForm";
 import { VitrineForm } from "./VitrineForm";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -68,7 +69,8 @@ export function DashboardClient({ professionalId }: { professionalId: string }) 
         if (res.status === 401 || res.status === 403) setUnauth(true);
         return res.ok ? res.json() : null;
       })
-      .then(setSummary);
+      .then(setSummary)
+      .catch(() => undefined);
 
     fetch(`/api/artisans/requests?professionalId=${professionalId}`, { headers })
       .then((res) => {
@@ -87,7 +89,8 @@ export function DashboardClient({ professionalId }: { professionalId: string }) 
           }
           setReplies(known);
         }
-      });
+      })
+      .catch(() => undefined);
   };
 
   useEffect(() => {
@@ -287,6 +290,8 @@ export function DashboardClient({ professionalId }: { professionalId: string }) 
             {paymentPending && <p>Enregistrement du paiement…</p>}
           </article>
         </section>
+
+        <ObservatoryForm professionalId={professionalId} canReply={canReply} defaultTrade={summary?.trade} />
 
         <VitrineForm
           professionalId={professionalId}

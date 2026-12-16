@@ -3,6 +3,7 @@ import { TRADES, type TradeProfile } from "../../config/trades";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { AdSlot } from "../components/AdSlot";
 import { DevisFormWithEstimate } from "./DevisFormWithEstimate";
+import { ObservedPrices } from "./ObservedPrices";
 
 type Props = {
   trade: TradeProfile;
@@ -52,16 +53,12 @@ export function QuoteView({ trade, cityLabel }: Props) {
               ? "Source : SDES, enquête Trelo, travaux 2022-2023. Coûts déclarés par les propriétaires de maisons. Ce ne sont pas des prix au mètre carré."
               : trade.prices.some((band) => band.range.includes("€"))
                 ? "Source : ADEME, étude des prix de la rénovation énergétique, 2018. Fourchette où se situe la moitié des chantiers observés, hors taxe, hors travaux induits, actualisée avec l'indice Insee IPEA."
-                : "L'ADEME, le SDES et l'Insee ne publient pas de prix pour ce métier. L'Insee ne donne qu'un indice. Aucun montant n'est donc affiché."}</p>
+                : trade.slug === "macon"
+                  ? "L'ADEME, le SDES et l'Insee ne publient pas de prix de maçonnerie. Aucun montant n'est donc affiché. Les dimensions saisies à l'étape Chantier partent avec la demande : les artisans chiffrent chaque poste."
+                  : "L'ADEME, le SDES et l'Insee ne publient pas de prix pour ce métier. L'Insee ne donne qu'un indice. Aucun montant n'est donc affiché."}</p>
+            <p>Dix devis d&apos;artisans au moins, pour la même prestation et le même trimestre déjà clos, font apparaître une fourchette « observation EvalTravaux ». Un prix officiel reste affiché tel quel.</p>
             <p><Link href={`/artisans?metier=${trade.slug}`}>Professionnels {trade.label.toLowerCase()} sélectionnés</Link></p>
-            <ul className="quote-prices">
-              {trade.prices.map((band) => (
-                <li key={band.label}>
-                  <span>{band.label}</span>
-                  <strong>{band.range}</strong>
-                </li>
-              ))}
-            </ul>
+            <ObservedPrices slug={trade.slug} prices={trade.prices} />
           </section>
 
           <section className="quote-card">

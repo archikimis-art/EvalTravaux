@@ -101,7 +101,19 @@ function specs(trade: string, work: string): Spec[] {
     if (observed) return [jobPrice(work, observed, observed, "sdes"), { label: "Détail du geste, non séparé par l'enquête", unit: "ens.", qty: "one", included: true }];
   }
   if (name.includes("carreleur")) return [open("Dépose de l'existant", "m²", "measure"), open("Ragréage", "m²", "measure"), open("Pose du carrelage ou de la faïence", "m²", "measure"), open("Joints", "m²", "measure")];
-  if (name.includes("maçon") || name.includes("macon")) return [open("Implantation", "ens.", "one"), open("Ouvrage maçonné", "ens.", "one"), open("Évacuation des gravats", "ens.", "one")];
+  if (name.includes("maçon") || name.includes("macon")) {
+    if (job.includes("chape")) return [open("Préparation du support", "m²", "measure"), open("Chape", "m²", "measure"), open("Joints de fractionnement", "ml", "measure")];
+    if (job.includes("dalle") || job.includes("extension") || job.includes("fondation")) return [open("Implantation", "ens.", "one"), open("Fouilles", "ens.", "one"), open("Dalle ou fondations", "m²", "measure"), open("Évacuation des terres", "ens.", "one")];
+    if (job.includes("chaînage") || job.includes("chainage") || job.includes("linteau") || job.includes("pilier") || job.includes("surélévation") || job.includes("surelevation")) return [open("Étaiement", "ens.", "one"), open("Chaînage, linteau ou pilier", "ml", "measure"), open("Reprise des appuis", "ens.", "one")];
+    if (job.includes("ouverture")) return [open("Étaiement", "ens.", "one"), open("Percement", "ml", "measure"), open("Linteau", "ens.", "one"), open("Évacuation des gravats", "ens.", "one")];
+    if (job.includes("démolition") || job.includes("demolition")) return [open("Protection des abords", "ens.", "one"), open("Démolition", "ml", "measure"), open("Évacuation des gravats", "ens.", "one")];
+    if (job.includes("reprise") || job.includes("fissure") || job.includes("consolidation")) return [open("Relevé du désordre", "ens.", "one"), open("Reprise ou consolidation", "ml", "measure"), open("Évacuation des gravats", "ens.", "one")];
+    if (job.includes("terrasse") || job.includes("allée") || job.includes("allee")) return [open("Préparation du sol", "m²", "measure"), open("Forme et dalle", "m²", "measure"), open("Évacuation des eaux", "ml", "measure")];
+    if (job.includes("clôture") || job.includes("cloture") || job.includes("muret") || job.includes("soutènement") || job.includes("soutenement")) return [open("Implantation", "ens.", "one"), open("Semelle", "ml", "measure"), open("Élévation", "ml", "measure"), open("Évacuation des terres", "ens.", "one")];
+    if (job.includes("enduit") || job.includes("crépi") || job.includes("crepi") || job.includes("façade") || job.includes("facade")) return [open("Échafaudage", "ens.", "one"), open("Préparation du support", "m²", "measure"), open("Enduit", "m²", "measure")];
+    if (job.includes("humidité") || job.includes("humidite") || job.includes("drainage") || job.includes("étanchéité") || job.includes("etanche")) return [open("Relevé", "ens.", "one"), open("Traitement ou drainage", "ml", "measure"), open("Évacuation des terres", "ens.", "one")];
+    return [open("Implantation", "ens.", "one"), open("Élévation du mur", "ml", "measure"), open("Chaînage", "ens.", "one"), open("Évacuation des gravats", "ens.", "one")];
+  }
   if (name.includes("couvreur")) return [open("Accès et sécurité", "ens.", "one"), open("Dépose des éléments abîmés", "ens.", "one"), open("Réfection de la couverture", "m²", "measure"), open("Évacuation des eaux", "ml", "measure")];
   if (name.includes("serrur")) return [open("Ouverture ou relevé", "ens.", "one"), open("Organe de fermeture", "u", "one"), open("Essai", "ens.", "one")];
   if (name.includes("plâtrier") || name.includes("platrier")) return [open("Piquage des parties non adhérentes", "m²", "measure"), open("Enduit de rebouchage", "m²", "measure"), open("Ponçage", "m²", "measure")];
@@ -143,7 +155,7 @@ export function billTotals(lines: BillLine[]) {
 
 export function billText(lines: BillLine[]): string {
   const rows = lines.map((line) => {
-    const qty = line.quantity === null ? "quantité à préciser" : `${line.quantity} ${line.unit}`;
+    const qty = line.quantity === null ? "quantité à préciser" : `${line.quantity.toLocaleString("fr-FR")} ${line.unit}`;
     const money = line.low === null || line.high === null
       ? (line.included ? "inclus, non détaillé" : line.unitLow === null ? "à chiffrer" : "quantité manquante")
       : line.low === line.high

@@ -13,7 +13,7 @@ const TRADES = [
   { slug: "couvreur", label: "Toiture", detail: "Fuite, réfection, toiture complète" },
   { slug: "chauffagiste", label: "Chauffage", detail: "Chaudière, poêle, pompe à chaleur" },
   { slug: "menuisier", label: "Menuiserie", detail: "Fenêtres et portes" },
-  { slug: "macon", label: "Maçonnerie", detail: "Chape, ouverture, reprise" },
+  { slug: "macon", label: "Maçonnerie", detail: "Mur, dalle, ouverture, terrasse" },
 ];
 
 export default async function HomePage() {

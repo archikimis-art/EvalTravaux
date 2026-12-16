@@ -14,8 +14,13 @@ export type EstimateResult = {
   sourceUrl?: string;
   sourceTitle?: string;
   indexNote?: string;
-  pricedAs?: "ht" | "published";
+  pricedAs?: "ht" | "published" | "observation";
   forWork?: string;
+  perUnit?: string;
+  sampleSize?: number;
+  period?: string;
+  observationCount?: number;
+  observationNeeded?: number;
 };
 
 const BUDGETS = ["Moins de 5 000 €", "5 000 € – 20 000 €", "Plus de 20 000 €"];
@@ -44,6 +49,7 @@ type ChantierAsk = {
   roomsLabel?: string;
   roomsHint?: string;
   choices?: { legend: string; options: string[] };
+  access?: { legend: string; options: string[] };
   textLabel: string;
   textHint: string;
   countsForPrice: boolean;
@@ -269,13 +275,39 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
   }
 
   if (name.includes("maçon") || name.includes("macon")) {
-    if (job.includes("dalle") || job.includes("chape")) {
-      return text("La dalle", "Exemple : extension de 20 m², terre-plein, accès camion possible.", { label: "Surface de la dalle ou de la chape (m²)", hint: "La surface à couler, pas celle de la maison existante.", placeholder: "20", unit: "m2" }, true);
+    const access = { legend: "Accès du chantier", options: ["Accès facile", "Accès difficile", "Gravats à évacuer"] };
+    const ask = (body: ChantierAsk, choices?: ChantierAsk["choices"]) => ({ ...body, choices, access });
+    if (job.includes("chape")) {
+      return ask(text("Le sol", "Exemple : carrelage à déposer, pièce de plain-pied, chape de 5 cm.", { label: "Surface de la chape (m²)", hint: "La surface à couler, pas celle de toute la maison.", placeholder: "20", unit: "m2" }, false), { legend: "Quelle chape ?", options: ["Chape traditionnelle", "Chape fluide", "Ragréage"] });
+    }
+    if (job.includes("dalle") || job.includes("extension") || job.includes("fondation")) {
+      return ask(text("L'ouvrage", "Exemple : extension de 20 m² sur terre-plein, accès camion possible.", { label: "Surface de la dalle (m²)", hint: "La surface à créer, pas celle de la maison existante.", placeholder: "20", unit: "m2" }, false), { legend: "Lequel ?", options: ["Dalle", "Fondations", "Extension"] });
+    }
+    if (job.includes("chaînage") || job.includes("chainage") || job.includes("linteau") || job.includes("pilier") || job.includes("surélévation") || job.includes("surelevation")) {
+      return ask(text("L'ouvrage", "Exemple : linteau au-dessus d'une baie, mur en parpaing.", { label: "Longueur de l'ouvrage (m)", hint: "Le linéaire du chaînage, du linteau ou du pilier.", placeholder: "3", unit: "length" }, false), { legend: "Lequel ?", options: ["Chaînage", "Linteau", "Pilier", "Surélévation"] });
     }
     if (job.includes("ouverture")) {
-      return text("Le mur", "Exemple : ouvrir la cuisine sur le séjour, mur porteur ou non, je ne sais pas.", { label: "Largeur de l'ouverture (m)", hint: "La largeur du passage voulu. 2,40 m pour une baie, pas la surface du logement.", placeholder: "2,4", unit: "length" }, false);
+      return ask(text("Le mur", "Exemple : ouvrir la cuisine sur le séjour, largeur 2,40 m.", { label: "Largeur de l'ouverture (m)", hint: "La largeur du passage voulu. 2,40 m pour une baie, pas la surface du logement.", placeholder: "2,4", unit: "length" }, false), { legend: "Quelle ouverture ?", options: ["Fenêtre", "Porte", "Porte-fenêtre ou baie", "Agrandissement"] });
     }
-    return text("Le mur à reprendre", "Exemple : fissure en escalier sur le pignon, côté rue.", { label: "Longueur concernée (m)", hint: "Le linéaire abîmé, pas la maison entière.", placeholder: "3", unit: "length" }, false);
+    if (job.includes("démolition") || job.includes("demolition")) {
+      return ask(text("Le mur à déposer", "Exemple : cloison de cuisine, gravats à sortir par l'escalier.", { label: "Longueur du mur (m)", hint: "Le linéaire à démolir, pas la maison entière.", placeholder: "4", unit: "length" }, false), { legend: "Quel mur ?", options: ["Cloison", "Mur porteur", "Mur de clôture", "Je ne sais pas"] });
+    }
+    if (job.includes("reprise") || job.includes("fissure") || job.includes("consolidation") || job.includes("sous-œuvre") || job.includes("sous-oeuvre")) {
+      return ask(text("Le désordre", "Exemple : fissure en escalier sur le pignon, côté rue.", { label: "Longueur concernée (m)", hint: "Le linéaire abîmé, pas la maison entière.", placeholder: "3", unit: "length" }, false), { legend: "Quelle reprise ?", options: ["Fissure", "Consolidation", "Reprise en sous-œuvre"] });
+    }
+    if (job.includes("terrasse") || job.includes("allée") || job.includes("allee") || job.includes("garage")) {
+      return ask(text("L'extérieur", "Exemple : terrasse derrière la maison, légère pente, pas de revêtement choisi.", { label: "Surface (m²)", hint: "La terrasse, l'allée ou la descente, pas le jardin entier.", placeholder: "25", unit: "m2" }, false), { legend: "Lequel ?", options: ["Terrasse", "Allée", "Descente de garage", "Bordures"] });
+    }
+    if (job.includes("clôture") || job.includes("cloture") || job.includes("muret") || job.includes("soutènement") || job.includes("soutenement")) {
+      return ask(text("L'ouvrage", "Exemple : muret de clôture en limite, terrain en pente.", { label: "Longueur (m)", hint: "Le linéaire de clôture, de muret ou de soutènement.", placeholder: "12", unit: "length" }, false), { legend: "Lequel ?", options: ["Clôture", "Muret", "Soutènement", "Escalier extérieur"] });
+    }
+    if (job.includes("enduit") || job.includes("crépi") || job.includes("crepi") || job.includes("façade") || job.includes("facade")) {
+      return ask(text("La façade", "Exemple : crépi fissuré sur le pignon, maison de plain-pied.", { label: "Surface d'enduit (m²)", hint: "Les murs à enduire, pas l'emprise au sol. Une façade de 10 m × 6 m = 60 m², moins les ouvertures.", placeholder: "60", unit: "m2" }, false), { legend: "Quelle finition ?", options: ["Enduit", "Crépi", "Reprise localisée"] });
+    }
+    if (job.includes("humidité") || job.includes("humidite") || job.includes("drainage") || job.includes("étanchéité") || job.includes("etanche")) {
+      return ask(text("Le désordre", "Exemple : bas de mur humide côté jardin, pas de drain visible.", { label: "Longueur concernée (m)", hint: "Le linéaire humide ou à drainer, pas toute la maison.", placeholder: "8", unit: "length" }, false), { legend: "Lequel ?", options: ["Humidité", "Étanchéité", "Drainage"] });
+    }
+    return ask(text("Le mur", "Exemple : mur de refend en parpaing, hauteur d'étage.", { label: "Longueur du mur (m)", hint: "Le linéaire à monter, pas la surface du logement.", placeholder: "5", unit: "length" }, false), { legend: "Quel mur ?", options: ["Mur extérieur", "Cloison", "Mur porteur", "Je ne sais pas"] });
   }
 
   if (name.includes("menuisier")) {
@@ -374,6 +406,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
   const [surface, setSurface] = useState("");
   const [numberOfRooms, setNumberOfRooms] = useState("");
   const [detailChoice, setDetailChoice] = useState("");
+  const [accessChoice, setAccessChoice] = useState("");
   const [budget, setBudget] = useState("5 000 € – 20 000 €");
   const [when, setWhen] = useState(WHEN[0]);
   const [location, setLocation] = useState(defaultCity);
@@ -408,6 +441,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
     setSurface("");
     setNumberOfRooms("");
     setDetailChoice("");
+    setAccessChoice("");
     setDescription("");
     setDescribeNote("");
     setEstimate(null);
@@ -415,6 +449,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
     const unitPrice = Boolean(selected?.range.match(/\/\s*(m²|ouverture|fenêtre|porte)/));
     const parsed = selected && !unitPrice ? parseBand(selected.range) : null;
     if (parsed) setBudget(budgetForAmount(parsed.low, parsed.high));
+    void loadEstimate("");
   }, [workType, prices, workTypes]);
   const money = (amount: number) => `${amount.toLocaleString("fr-FR")} €`;
   const live = useMemo(() => {
@@ -427,6 +462,13 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
         ttc: `${ttcLow.toLocaleString("fr-FR")} € – ${ttcHigh.toLocaleString("fr-FR")} € TTC`,
       };
     };
+    if (estimate?.pricedAs === "observation" && estimate.rangeLow && estimate.rangeHigh) {
+      const suffix = estimate.perUnit ? ` HT / ${estimate.perUnit}` : " HT";
+      return {
+        ht: `${estimate.rangeLow.toLocaleString("fr-FR")} € – ${estimate.rangeHigh.toLocaleString("fr-FR")} €${suffix}`,
+        ttc: `Observation EvalTravaux, ${estimate.period}, ${estimate.sampleSize} devis.`,
+      };
+    }
     if (estimate?.rangeLow && estimate.rangeHigh && estimate.rangeLow === estimate.rangeHigh) {
       const unit = estimate.pricedAs === "ht" ? " HT" : "";
       return { ht: `${estimate.rangeLow.toLocaleString("fr-FR")} €${unit}`, ttc: "Montant observé, pas une fourchette." };
@@ -462,9 +504,10 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
     return { ht: `${ranged.ht} / m²`, ttc: "Prix au mètre carré, hors taxe." };
   }, [estimate, band, surface, vatRate, pricesAreHt, asked.countsForPrice, asked.scalesPrice]);
 
-  const loadEstimate = async () => {
+  const loadEstimate = async (surfaceOverride?: string) => {
     const token = ++estimateToken.current;
     const askedWork = workType;
+    const measured = surfaceOverride !== undefined ? surfaceOverride : surface;
     setLoading(true);
     try {
       const res = await fetch("/api/estimate", {
@@ -473,7 +516,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
         body: JSON.stringify({
           description,
           workType: askedWork,
-          surface: ((asked.countsForPrice && asked.measure?.unit === "m2") || asked.scalesPrice) && surface ? parseInt(surface, 10) : undefined,
+          surface: ((asked.countsForPrice && asked.measure?.unit === "m2") || asked.scalesPrice) && measured ? parseInt(measured, 10) : undefined,
           budget,
           trade: tradeLabel.toLowerCase(),
           city: location || cityLabel,
@@ -483,7 +526,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
       if (token !== estimateToken.current) return;
       if (res.ok && data && data.forWork === askedWork) {
         setEstimate(data);
-        const unitPrice = Boolean(band?.range.match(/\/\s*(m²|ouverture|fenêtre|porte)/));
+        const unitPrice = Boolean(band?.range.match(/\/\s*(m²|ouverture|fenêtre|porte)/)) || (data.pricedAs === "observation" && Boolean(data.perUnit));
         if (!budgetTouched.current && !unitPrice && data.rangeLow && data.rangeHigh) {
           setBudget(budgetForAmount(data.rangeLow, data.rangeHigh));
         }
@@ -516,7 +559,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           body: JSON.stringify({
             trade: tradeLabel,
             workType,
-            detail: detailChoice,
+            detail: [detailChoice, accessChoice].filter(Boolean).join(". "),
             measureLabel: asked.measure?.label,
             measureValue: surface,
             measureUnit: asked.measure?.unit,
@@ -568,6 +611,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
         const details = [
           `Type : ${workType}`,
           detailChoice ? `Précision : ${detailChoice}` : "",
+          accessChoice ? `Accès : ${accessChoice}` : "",
           surface && asked.measure ? `${asked.measure.label} : ${surface}` : "",
           numberOfRooms && asked.roomsLabel ? `${asked.roomsLabel} : ${numberOfRooms}` : "",
           `Délai : ${when}`,
@@ -608,7 +652,9 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
     (step === 0 && Boolean(workType)) ||
     step === 1 ||
     (step === 2 && (location.trim().length > 0 || Boolean(cityLabel)) && /^\d{5}$/.test(postalCode));
-  const publishedView = estimate?.pricedAs === "published" || (!estimate && !pricesAreHt);
+  const observationView = estimate?.pricedAs === "observation";
+  const waitingObservation = Boolean(estimate && !estimate.rangeLow && estimate.observationNeeded);
+  const publishedView = !observationView && !waitingObservation && (estimate?.pricedAs === "published" || (!estimate && !pricesAreHt));
   const measureText = surface && asked.measure ? `${asked.measure.label.replace(/ \(.*\)$/, "")} : ${surface}${asked.measure.unit === "m2" ? " m²" : ""}` : "";
 
   return (
@@ -628,12 +674,16 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           ))}
         </ol>
         <div className="live-range">
-          <span>{publishedView ? (estimate ? "Fourchette publiée, actualisée" : "Fourchette publiée") : "Fourchette hors taxe"}</span>
-          <strong>{live.ht}</strong>
+          <span>{observationView ? "Observation EvalTravaux" : waitingObservation ? "Observation EvalTravaux" : publishedView ? (estimate ? "Fourchette publiée, actualisée" : "Fourchette publiée") : "Fourchette hors taxe"}</span>
+          <strong>{waitingObservation ? "Non chiffré" : live.ht}</strong>
           <span>
-            {publishedView
-              ? `${live.ttc ? `${live.ttc.replace(/\.$/, "")}. ` : ""}${workType}.`
-              : `TVA ${vatRate} % · ${(live.ttc || "TTC selon le taux").replace(/\.$/, "")}. ${workType}.`}
+            {observationView
+              ? `${live.ttc} ${workType}.`
+              : waitingObservation
+                ? `${estimate?.observationCount ?? 0} devis sur ${estimate?.observationNeeded} pour ${estimate?.period}. ${workType}.`
+                : publishedView
+                  ? `${live.ttc ? `${live.ttc.replace(/\.$/, "")}. ` : ""}${workType}.`
+                  : `TVA ${vatRate} % · ${(live.ttc || "TTC selon le taux").replace(/\.$/, "")}. ${workType}.`}
           </span>
         </div>
         {publishedView ? null : <div className="vat-switch">
@@ -651,6 +701,9 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           <legend>Quel est le chantier ?</legend>
           {workTypes.map((type, index) => {
             const price = prices.find((item) => item.label === type) ?? prices[index];
+            const observed = type === workType && estimate?.pricedAs === "observation" && estimate.rangeLow && estimate.rangeHigh
+              ? `${estimate.rangeLow.toLocaleString("fr-FR")} € – ${estimate.rangeHigh.toLocaleString("fr-FR")} € HT${estimate.perUnit ? ` / ${estimate.perUnit}` : ""}`
+              : null;
             return (
             <button
               key={type}
@@ -659,7 +712,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
               onClick={() => setWorkType(type)}
             >
               <strong>{type}</strong>
-              <span>{price?.range}{pricesAreHt && price?.range.includes("€") && !price?.range.includes("HT") ? " HT" : ""}</span>
+              <span>{observed ?? price?.range}{!observed && pricesAreHt && price?.range.includes("€") && !price?.range.includes("HT") ? " HT" : ""}</span>
             </button>
             );
           })}
@@ -673,6 +726,16 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
               <legend>{asked.choices.legend}</legend>
               {asked.choices.options.map((option) => (
                 <button key={option} type="button" className={option === detailChoice ? "choice is-selected" : "choice"} onClick={() => setDetailChoice(option)}>
+                  <strong>{option}</strong>
+                </button>
+              ))}
+            </fieldset>
+          )}
+          {asked.access && (
+            <fieldset className="choice-grid span-2">
+              <legend>{asked.access.legend}</legend>
+              {asked.access.options.map((option) => (
+                <button key={option} type="button" className={option === accessChoice ? "choice is-selected" : "choice"} onClick={() => setAccessChoice(option)}>
                   <strong>{option}</strong>
                 </button>
               ))}
@@ -763,6 +826,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           <p className="span-2 quote-recap">
             {tradeLabel} · {workType}
             {detailChoice ? ` · ${detailChoice}` : ""}
+            {accessChoice ? ` · ${accessChoice}` : ""}
             {" · "}
             {location || cityLabel || "ville à préciser"} {postalCode} · {when}
             {measureText ? ` · ${measureText}` : ""}
@@ -810,11 +874,13 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           ) : null}
           {estimate.rangeLow && estimate.rangeHigh ? (
             <p className="quote-estimate-total">
-              <span>{estimate.pricedAs === "published" ? "Fourchette actualisée" : "Total TTC"}</span>
+              <span>{estimate.pricedAs === "observation" && estimate.perUnit ? "Prix unitaire HT" : estimate.pricedAs === "published" ? "Fourchette actualisée" : "Total TTC"}</span>
               <strong>
-                {estimate.pricedAs === "published"
-                  ? `${money(estimate.rangeLow)} – ${money(estimate.rangeHigh)}`
-                  : `${money(Math.round(estimate.rangeLow * (1 + vatRate / 100)))} – ${money(Math.round(estimate.rangeHigh * (1 + vatRate / 100)))}`}
+                {estimate.pricedAs === "observation" && estimate.perUnit
+                  ? `${money(estimate.rangeLow)} – ${money(estimate.rangeHigh)} / ${estimate.perUnit}`
+                  : estimate.pricedAs === "published"
+                    ? `${money(estimate.rangeLow)} – ${money(estimate.rangeHigh)}`
+                    : `${money(Math.round(estimate.rangeLow * (1 + vatRate / 100)))} – ${money(Math.round(estimate.rangeHigh * (1 + vatRate / 100)))}`}
               </strong>
             </p>
           ) : estimate.lines.length > 0 ? (
@@ -893,7 +959,7 @@ function WorkBill({ lines }: { lines: BillLine[] }) {
             {lines.map((line, index) => (
               <tr key={`${line.label}-${index}`}>
                 <td>{line.label}</td>
-                <td>{line.quantity === null ? "—" : `${line.quantity} ${line.unit}`}</td>
+                <td>{line.quantity === null ? "—" : `${line.quantity.toLocaleString("fr-FR")} ${line.unit}`}</td>
                 <td>
                   {line.unitLow === null || line.unitHigh === null
                     ? "—"
