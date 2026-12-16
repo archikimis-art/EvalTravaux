@@ -469,7 +469,7 @@ a { text-decoration: none; color: inherit; }
   .home-header-inner { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 12px; }
   .home-nav { display: contents; }
   .home-nav .home-link { display: none; }
-  .home-nav-muted { white-space: nowrap; }
+  .home-nav-muted { white-space: nowrap; font-weight: 600; color: #0f2b46; }
   .home-nav .home-cta { grid-column: 1 / -1; width: 100%; height: 48px; }
   .home-hero-inner, .home-form, .home-steps, .home-promises, .home-trades, .quote-layout, .quote-grid, .pro-layout, .dash-stats, .dash-grid, .artisan-grid { grid-template-columns: 1fr; }
   .home-photo { display: none; }
