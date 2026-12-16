@@ -39,12 +39,28 @@ export class LeadsService {
       where: { id: lead.id },
       include: { professionals: { include: { user: true } } },
     });
-    if (leadWithPros?.professionals?.length) {
-      const emails = leadWithPros.professionals
-        .map((p) => p.user?.email)
-        .filter((e): e is string => !!e);
-      await this.emailService.sendNewLeadToProfessionals(lead.id, emails, lead.title);
+    const professionalEmails =
+      leadWithPros?.professionals
+        ?.map((p) => p.user?.email)
+        .filter((e): e is string => !!e) ?? [];
+    if (professionalEmails.length) {
+      await this.emailService.sendNewLeadToProfessionals(lead.id, professionalEmails, lead.title);
     }
+
+    await this.emailService.sendNewLeadAdminAlert({
+      id: lead.id,
+      title: lead.title,
+      trade: lead.trade,
+      city: lead.city,
+      postalCode: lead.postalCode,
+      contactFirstName: lead.contactFirstName,
+      contactLastName: lead.contactLastName,
+      contactEmail: lead.contactEmail,
+      contactPhone: lead.contactPhone,
+      budgetMin: lead.budgetMin,
+      budgetMax: lead.budgetMax,
+      prosNotified: professionalEmails.length,
+    });
 
     return lead;
   }

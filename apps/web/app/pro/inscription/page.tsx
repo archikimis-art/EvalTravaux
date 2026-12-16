@@ -215,8 +215,12 @@ export default function ProInscriptionPage() {
                   />
                   <span className="text-sm text-slate-700">
                     J&apos;ai lu et j&apos;accepte les{" "}
-                    <Link href="/mentions-legales" className="text-orange-600 font-medium hover:underline">
+                    <Link href="/cgu" className="text-orange-600 font-medium hover:underline">
                       Conditions Générales d&apos;Utilisation
+                    </Link>{" "}
+                    et les{" "}
+                    <Link href="/cgv" className="text-orange-600 font-medium hover:underline">
+                      Conditions Générales de Vente
                     </Link>
                   </span>
                 </label>

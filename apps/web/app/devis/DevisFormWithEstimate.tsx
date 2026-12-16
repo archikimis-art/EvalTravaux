@@ -841,6 +841,10 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
             {measureText ? ` · ${measureText}` : ""}
           </p>
           <p className="span-2">L&apos;estimation est gratuite, et les devis aussi. Le nom, le téléphone, l&apos;e-mail et la rue ne sont visibles que par un professionnel sélectionné.</p>
+          <p className="span-2">
+            En envoyant cette demande, vous acceptez que vos coordonnées soient transmises aux professionnels sélectionnés pour vous répondre. Détail :{" "}
+            <a href="/politique-confidentialite">politique de confidentialité</a>.
+          </p>
           <WorkBill lines={bill} />
         </div>
       )}

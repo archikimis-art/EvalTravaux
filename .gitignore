@@ -54,3 +54,4 @@ dist/
 apps/web/data/artisans.json
 apps/web/data/replies.json
 apps/web/data/observations.json
+services/api/tsconfig.build.tsbuildinfo

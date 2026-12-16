@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { BackArrow } from "../components/BackArrow";
+import { LegalPage, LegalSection } from "../components/LegalPage";
+import { LEGAL } from "../../lib/legal";
 
 export const metadata = {
   title: "Mentions légales",
@@ -9,22 +9,65 @@ export const metadata = {
 
 export default function MentionsLegalesPage() {
   return (
-    <main style={{ minHeight: "100vh", padding: "120px 24px 80px", maxWidth: 720, margin: "0 auto", fontFamily: "'Poppins', system-ui, sans-serif" }}>
-      <div style={{ marginBottom: 32 }}><BackArrow /></div>
-      <h1 style={{ fontSize: "2rem", fontWeight: 700, color: "#0f172a", margin: "0 0 32px" }}>Mentions légales</h1>
-      <div style={{ color: "#475569", lineHeight: 1.8, fontSize: 15 }}>
-        <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Éditeur du site</h2>
-        <p>Le site www.evaltravaux.fr est édité par EvalTravaux.</p>
-        <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Hébergement</h2>
-        <p>Le site est hébergé par Render.com.</p>
-        <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Publicité</h2>
-        <p>Les annonces sont diffusées par Google AdSense. Elles ne s&apos;affichent qu&apos;après votre accord. La recette publicitaire revient à l&apos;éditeur.</p>
-        <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Propriété intellectuelle</h2>
-        <p>L&apos;ensemble du contenu de ce site (textes, images, logos) est protégé par le droit d&apos;auteur et appartient à EvalTravaux.</p>
-      </div>
-      <Link href="/" style={{ display: "inline-block", background: "#ff8c00", color: "#fff", padding: "14px 28px", borderRadius: 8, fontWeight: 600, textDecoration: "none", marginTop: 40 }}>
-        Retour à l&apos;accueil
-      </Link>
-    </main>
+    <LegalPage title="Mentions légales">
+      <LegalSection title="Version bêta">
+        <p>
+          Le site est publié en <strong>version bêta</strong> : service en cours d&apos;amélioration,
+          susceptible d&apos;évolutions et d&apos;interruptions ponctuelles.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Éditeur du site">
+        <p>
+          Le site {LEGAL.siteUrl.replace("https://", "")} est édité par {LEGAL.publisherName}.
+        </p>
+        <p>Adresse : {LEGAL.publisherAddress}</p>
+        <p>SIREN / SIRET : {LEGAL.siren}</p>
+        <p>
+          Contact : <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>
+        </p>
+        <p>
+          Les mentions d&apos;identité (forme juridique, capital, RCS, adresse complète) doivent être
+          complétées dès l&apos;immatriculation de la structure éditrice.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Directeur de la publication">
+        <p>{LEGAL.publicationDirector}</p>
+      </LegalSection>
+
+      <LegalSection title="Hébergement">
+        <p>
+          {LEGAL.hostName}
+          <br />
+          {LEGAL.hostAddress}
+          <br />
+          Site : {LEGAL.hostWebsite}
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Publicité">
+        <p>
+          Les annonces sont diffusées par Google AdSense. Elles ne s&apos;affichent qu&apos;après votre
+          accord. La recette publicitaire revient à l&apos;éditeur.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Propriété intellectuelle">
+        <p>
+          L&apos;ensemble du contenu de ce site (textes, images, logos, marques) est protégé par le
+          droit d&apos;auteur et appartient à {LEGAL.siteName}, sauf mention contraire. Toute
+          reproduction non autorisée est interdite.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Documents associés">
+        <p>
+          L&apos;utilisation du site est également régie par les Conditions Générales
+          d&apos;Utilisation (CGU), les Conditions Générales de Vente (CGV) pour les services payants
+          destinés aux professionnels, la politique de confidentialité et la politique cookies.
+        </p>
+      </LegalSection>
+    </LegalPage>
   );
 }
