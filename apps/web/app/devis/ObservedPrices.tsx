@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import type { PriceBand } from "../../config/trades";
 
+type ObservedBand = { low: number; high: number; unit: string };
+type ObservedWork = { work?: string; published?: ObservedBand | null };
+
 export function ObservedPrices({ slug, prices }: { slug: string; prices: PriceBand[] }) {
   const [bands, setBands] = useState(prices);
 
@@ -13,11 +16,10 @@ export function ObservedPrices({ slug, prices }: { slug: string; prices: PriceBa
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!Array.isArray(data?.works)) return;
-        const published = new Map(
-          data.works
-            .filter((item: { published?: { low: number; high: number; unit: string } | null; work?: string }) => item.published && item.work)
-            .map((item: { published: { low: number; high: number; unit: string }; work: string }) => [item.work, item.published]),
-        );
+        const published = new Map<string, ObservedBand>();
+        for (const item of data.works as ObservedWork[]) {
+          if (item.work && item.published) published.set(item.work, item.published);
+        }
         setBands(prices.map((band) => {
           const hit = published.get(band.label);
           if (!hit) return band;
