@@ -1,5 +1,5 @@
-/** Adresse publique du site. Remplacer par le domaine définitif quand il pointe ici. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://evaltravaux-va3n.onrender.com").replace(/\/$/, "");
+/** Adresse publique du site. Le domaine www sert de lien canonique. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.evaltravaux.fr").replace(/\/$/, "");
 
 export const SITE_NAME = "EvalTravaux";
 
