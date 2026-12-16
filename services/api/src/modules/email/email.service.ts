@@ -44,6 +44,66 @@ export class EmailService {
     }
   }
 
+  /** Alerte opérateur à chaque demande de devis (démarrage / supervision). */
+  async sendNewLeadAdminAlert(lead: {
+    id: string;
+    title: string;
+    trade: string;
+    city: string;
+    postalCode?: string | null;
+    contactFirstName?: string | null;
+    contactLastName?: string | null;
+    contactEmail?: string | null;
+    contactPhone?: string | null;
+    budgetMin?: number | null;
+    budgetMax?: number | null;
+    prosNotified: number;
+  }): Promise<void> {
+    const to = (process.env.ADMIN_NOTIFY_EMAIL || process.env.ADMIN_EMAIL || "").trim();
+    if (!to) {
+      console.log(
+        `[Email] ADMIN_NOTIFY_EMAIL / ADMIN_EMAIL non défini – alerte admin ignorée pour le lead ${lead.id}`,
+      );
+      return;
+    }
+
+    const contact = [lead.contactFirstName, lead.contactLastName].filter(Boolean).join(" ") || "—";
+    const budget =
+      lead.budgetMin != null || lead.budgetMax != null
+        ? `${lead.budgetMin ?? "?"} – ${lead.budgetMax ?? "?"} €`
+        : "non renseigné";
+    const place = [lead.city, lead.postalCode].filter(Boolean).join(" ");
+    const subject = `[EvalTravaux] Nouvelle demande de devis – ${lead.trade} · ${place || lead.city}`;
+    const text = [
+      "Nouvelle demande de devis sur EvalTravaux.",
+      `Réf. : ${lead.id}`,
+      `Titre : ${lead.title}`,
+      `Métier : ${lead.trade}`,
+      `Lieu : ${place || lead.city}`,
+      `Contact : ${contact}`,
+      `E-mail : ${lead.contactEmail || "—"}`,
+      `Téléphone : ${lead.contactPhone || "—"}`,
+      `Budget : ${budget}`,
+      `Pros notifiés : ${lead.prosNotified}`,
+      "",
+      "Espace admin : /admin",
+    ].join("\n");
+    const html = `<p><strong>Nouvelle demande de devis</strong> sur EvalTravaux.</p>
+<ul>
+<li>Réf. : ${lead.id}</li>
+<li>Titre : ${lead.title}</li>
+<li>Métier : ${lead.trade}</li>
+<li>Lieu : ${place || lead.city}</li>
+<li>Contact : ${contact}</li>
+<li>E-mail : ${lead.contactEmail || "—"}</li>
+<li>Téléphone : ${lead.contactPhone || "—"}</li>
+<li>Budget : ${budget}</li>
+<li>Pros notifiés : ${lead.prosNotified}</li>
+</ul>
+<p>Espace admin : <code>/admin</code></p>`;
+    await this.send(to, subject, text, html);
+  }
+
   async sendLeadPurchased(
     to: string,
     leadTitle: string,

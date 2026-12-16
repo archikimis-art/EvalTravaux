@@ -31,7 +31,12 @@ export default function LoginPage() {
       }
       if (data.access_token) {
         localStorage.setItem("evaltravaux_token", data.access_token);
-        if (data.professionalId) {
+        if (data.user?.role) {
+          localStorage.setItem("evaltravaux_role", data.user.role);
+        }
+        if (data.user?.role === "ADMIN") {
+          router.push("/admin");
+        } else if (data.professionalId) {
           localStorage.setItem("evaltravaux_professionalId", data.professionalId);
           router.push(`/pro/dashboard/${data.professionalId}`);
         } else {
@@ -52,7 +57,7 @@ export default function LoginPage() {
         <form className="quote-form" onSubmit={handleSubmit}>
           <div className="quote-form-head">
             <h1>Connexion</h1>
-            <p>Espace artisan. Les particuliers envoient une demande sans compte.</p>
+            <p>Espace artisan ou administration. Les particuliers envoient une demande sans compte.</p>
           </div>
           <label>
             E-mail

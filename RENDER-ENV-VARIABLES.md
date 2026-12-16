@@ -40,6 +40,20 @@ Exemple : `a1b2c3d4e5f6789012345678901234567890abcdef`
 **Key:** `STRIPE_SECRET_KEY`  
 **Value:** *(Votre clé Stripe : sk_test_... ou sk_live_...)*
 
+### 6. ADMIN_NOTIFY_EMAIL
+**Key:** `ADMIN_NOTIFY_EMAIL`  
+**Value:** *(E-mail qui reçoit une alerte à chaque demande de devis, ex. contact@evaltravaux.fr)*
+
+### 7. ADMIN_EMAIL / ADMIN_PASSWORD
+**Key:** `ADMIN_EMAIL`  
+**Value:** *(Compte de connexion à https://www.evaltravaux.fr/admin)*  
+**Key:** `ADMIN_PASSWORD`  
+**Value:** *(Mot de passe fort, 8 caractères minimum — appliqué au prochain seed / redéploiement API)*
+
+### 8. SMTP (recommandé pour les alertes réelles)
+**Keys:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`  
+Sans SMTP, les alertes sont uniquement journalisées dans les logs Render de l’API.
+
 ---
 
 ## Service evaltravaux → Environment → Add Environment Variable

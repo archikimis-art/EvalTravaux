@@ -8,6 +8,7 @@ import { CreditsModule } from "./credits/credits.module";
 import { DashboardModule } from "./dashboard/dashboard.module";
 import { ReviewsModule } from "./reviews/reviews.module";
 import { DocumentsModule } from "./documents/documents.module";
+import { AdminModule } from "./admin/admin.module";
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { DocumentsModule } from "./documents/documents.module";
     DashboardModule,
     ReviewsModule,
     DocumentsModule,
+    AdminModule,
   ],
   controllers: [],
   providers: [],

@@ -38,6 +38,10 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterInput) {
+    if (input.role === "ADMIN") {
+      throw new BadRequestException("Inscription administrateur interdite.");
+    }
+
     const existing = await this.prisma.user.findUnique({
       where: { email: input.email.toLowerCase() },
     });

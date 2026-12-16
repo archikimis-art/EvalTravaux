@@ -57,7 +57,10 @@ export function SiteFooter() {
           <Link href="/pro/inscription">Accès Pro</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/mentions-legales">Mentions légales</Link>
+          <Link href="/cgu">CGU</Link>
+          <Link href="/cgv">CGV</Link>
           <Link href="/politique-confidentialite">Confidentialité</Link>
+          <Link href="/cookies">Cookies</Link>
         </nav>
         <p>© {new Date().getFullYear()} EvalTravaux</p>
       </div>

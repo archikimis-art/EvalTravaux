@@ -23,6 +23,22 @@ services:
         value: https://www.evaltravaux.fr,https://evaltravaux.fr,https://evaltravaux-va3n.onrender.com
       - key: NODE_ENV
         value: production
+      - key: ADMIN_NOTIFY_EMAIL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
 
   # Frontend Next.js
   - type: web
