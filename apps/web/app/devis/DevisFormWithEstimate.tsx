@@ -69,6 +69,15 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
     countsForPrice,
   });
 
+  if (job === "autre") {
+    return text(
+      "Décrivez les travaux",
+      "Exemple : ce qui n'entre dans aucune rubrique, avec les dimensions si vous les avez.",
+      null,
+      false,
+    );
+  }
+
   if (name.includes("plomb")) {
     if (job.includes("salle")) {
       return text(

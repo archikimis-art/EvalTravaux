@@ -30,6 +30,7 @@ const jobPrice = (label: string, low: number, high: number, source: "ademe" | "s
 function specs(trade: string, work: string): Spec[] {
   const name = trade.toLowerCase();
   const job = work.toLowerCase();
+  if (job === "autre") return [open("Préparation", "ens.", "one"), open("Travaux décrits", "ens.", "one"), open("Finitions", "ens.", "one")];
   if (name.includes("plomb")) {
     if (job.includes("thermodynamique")) return [open("Dépose de l'appareil existant", "ens.", "one"), jobPrice("Chauffe-eau thermodynamique, fourniture et pose", 2549, 3497), open("Raccordement électrique dédié", "ens.", "one"), open("Groupe de sécurité et évacuation", "ens.", "one")];
     if (job.includes("combin")) return [open("Dépose et adaptation du chauffage", "ens.", "one"), jobPrice("Système solaire combiné, fourniture et pose", 12683, 19766), open("Capteurs et liaisons", "ens.", "one")];
