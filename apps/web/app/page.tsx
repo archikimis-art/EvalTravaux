@@ -6,14 +6,14 @@ import { listHighlighted } from "../lib/showcase";
 import { TRADES as TRADE_PROFILES } from "../config/trades";
 
 const TRADES = [
-  { slug: "plombier", label: "Plomberie", detail: "Fuite, chauffe-eau, salle de bains" },
-  { slug: "electricien", label: "Électricité", detail: "Tableau, prises, mise aux normes" },
-  { slug: "renovation", label: "Rénovation", detail: "Appartement ou maison" },
-  { slug: "peintre", label: "Peinture", detail: "Murs, plafonds, boiseries" },
-  { slug: "couvreur", label: "Toiture", detail: "Tuiles, étanchéité, gouttières" },
-  { slug: "chauffagiste", label: "Chauffage", detail: "Chaudière, radiateurs, pompe à chaleur" },
-  { slug: "menuisier", label: "Menuiserie", detail: "Fenêtres, portes, agencement" },
-  { slug: "macon", label: "Maçonnerie", detail: "Murs, ouvertures, dalles" },
+  { slug: "plombier", label: "Plomberie", detail: "Dépannage, salle de bains, eau chaude" },
+  { slug: "electricien", label: "Électricité", detail: "Dépannage, tableau, rénovation" },
+  { slug: "renovation", label: "Rénovation", detail: "Coûts observés en maison" },
+  { slug: "peintre", label: "Peinture", detail: "Murs, papier peint, portes" },
+  { slug: "couvreur", label: "Toiture", detail: "Fuite, réfection, toiture complète" },
+  { slug: "chauffagiste", label: "Chauffage", detail: "Chaudière, poêle, pompe à chaleur" },
+  { slug: "menuisier", label: "Menuiserie", detail: "Fenêtres et portes" },
+  { slug: "macon", label: "Maçonnerie", detail: "Chape, ouverture, reprise" },
 ];
 
 export default async function HomePage() {

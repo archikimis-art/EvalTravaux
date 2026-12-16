@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PriceBand } from "../../config/trades";
+import { billText, billTotals, buildBill, type BillLine } from "../../lib/workBreakdown";
 
 export type EstimateLine = { label: string; amount: number };
 export type EstimateResult = {
@@ -14,7 +15,17 @@ export type EstimateResult = {
   sourceTitle?: string;
   indexNote?: string;
   pricedAs?: "ht" | "published";
+  forWork?: string;
 };
+
+const BUDGETS = ["Moins de 5 000 €", "5 000 € – 20 000 €", "Plus de 20 000 €"];
+
+function budgetForAmount(low: number, high: number): string {
+  const mid = (low + high) / 2;
+  if (mid < 5000) return BUDGETS[0];
+  if (mid > 20000) return BUDGETS[2];
+  return BUDGETS[1];
+}
 
 type Props = {
   tradeLabel: string;
@@ -71,6 +82,33 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
         { legend: "Où est le problème ?", options: ["Cuisine", "Salle de bains", "WC", "Chauffe-eau", "Canalisation"] },
       );
     }
+    if (job.includes("thermodynamique") || job.includes("solaire") || job.includes("combin") || job.includes("chauffe")) {
+      return text(
+        "L'eau chaude actuelle",
+        "Exemple : chauffe-eau électrique de 200 litres, dans un placard, il a 15 ans.",
+        null,
+        false,
+        { legend: "Aujourd'hui", options: ["Chauffe-eau électrique", "Chaudière", "Déjà solaire", "Je ne sais pas"] },
+      );
+    }
+    if (job.includes("eau") || job.includes("réseau") || job.includes("reseau")) {
+      return text(
+        "Quels réseaux ?",
+        "Exemple : eau froide et chaude à reprendre, évacuation de la cuisine trop lente.",
+        null,
+        false,
+        { legend: "Quoi ?", options: ["Eau froide", "Eau chaude", "Évacuations", "L'ensemble"] },
+      );
+    }
+    if (job.includes("plomberie")) {
+      return text(
+        "L'installation actuelle",
+        "Exemple : colonne ancienne, cuisine et salle de bains, logement occupé.",
+        null,
+        false,
+        { legend: "L'ampleur", options: ["Une pièce", "Plusieurs pièces", "Tout le logement"] },
+      );
+    }
     return text(
       "Quel appareil, et où est-il ?",
       "Exemple : chauffe-eau électrique de 200 litres, dans un placard, il a 15 ans.",
@@ -101,6 +139,32 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
         "Celles que le tableau alimente. Pas les couloirs ni les WC séparés.",
       );
     }
+    if (job.includes("cuisine")) {
+      return text(
+        "La cuisine",
+        "Exemple : pas de terre, prises derrière l'évier, on reste dans le logement.",
+        { label: "Surface de la cuisine (m²)", hint: "La cuisine seulement. 3 m × 2,50 m = 7,5 m².", placeholder: "8", unit: "m2" },
+        true,
+      );
+    }
+    if (job.includes("salle")) {
+      return text(
+        "La salle de bains",
+        "Exemple : une seule prise, éclairage au-dessus du lavabo, volume autour de la douche.",
+        { label: "Surface de la salle de bains (m²)", hint: "Cette pièce seulement. 2 m × 2,50 m = 5 m².", placeholder: "5", unit: "m2" },
+        true,
+      );
+    }
+    if (job.includes("horaire") || job.includes("consuel") || job.includes("diagnostic") || job.includes("compteur") || job.includes("garage")) {
+      return text(
+        "Le besoin",
+        job.includes("horaire")
+          ? "Exemple : une demi-journée pour ajouter des prises, fournitures déjà achetées."
+          : "Exemple : tableau déjà changé, il manque l'attestation, ou le compteur est dans un placard.",
+        job.includes("garage") ? null : null,
+        false,
+      );
+    }
     return text(
       "Le logement",
       job.includes("nouvelle")
@@ -118,8 +182,8 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
     return text(
       "Ce qui doit changer",
       "Exemple : cuisine et salle de bains à refaire, électricité d'origine, on vit sur place.",
-      { label: "Surface au sol du logement à rénover (m²)", hint: "La surface concernée par les travaux, pas le jardin. 8 m × 10 m = 80 m².", placeholder: "80", unit: "m2" },
-      true,
+      { label: "Surface au sol du logement (m²)", hint: "La maison concernée. Le coût affiché est un montant observé, il ne se multiplie pas par cette surface.", placeholder: "100", unit: "m2" },
+      false,
       undefined,
       "Nombre de pièces concernées",
       "Seulement les pièces du chantier.",
@@ -127,6 +191,14 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
   }
 
   if (name.includes("peintre")) {
+    if (job.includes("porte")) {
+      return { ...text(
+        "Les portes",
+        "Exemple : cinq portes intérieures, bois verni à peindre, pas la porte d'entrée.",
+        { label: "Nombre de portes", hint: "Les portes à peindre, pas les mètres carrés des murs.", placeholder: "5", unit: "count" },
+        false,
+      ), scalesPrice: true };
+    }
     const oneRoom = job.includes("pièce") || job.includes("piece");
     return text(
       "L'état des murs",
@@ -153,6 +225,15 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
   }
 
   if (name.includes("plaquiste")) {
+    if (job.includes("rampant")) {
+      return text("Les rampants", "Exemple : combles aménagés, isolation entre chevrons.", { label: "Surface de rampants (m²)", hint: "La surface de toiture isolée, pas le sol de la maison.", placeholder: "40", unit: "m2" }, true);
+    }
+    if (job.includes("plancher")) {
+      return text("Le plancher", "Exemple : plancher bas sur cave, accessible par-dessous.", { label: "Surface de plancher (m²)", hint: "Le plancher à isoler, pas les murs.", placeholder: "50", unit: "m2" }, true);
+    }
+    if (job.includes("comble")) {
+      return text("Les combles", "Exemple : combles perdus accessibles, isolation actuelle tassée.", { label: "Surface de combles (m²)", hint: "Le plancher des combles, pas la surface des murs. 8 m × 10 m = 80 m².", placeholder: "60", unit: "m2" }, true);
+    }
     if (job.includes("cloison")) {
       return text("La cloison", "Exemple : séparer un séjour, porte à prévoir, hauteur sous plafond 2,50 m.", { label: "Longueur de cloison (m)", hint: "La longueur au sol. 4 m de cloison, pas la surface de l'appartement.", placeholder: "4", unit: "length" }, false);
     }
@@ -164,7 +245,8 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
 
   if (name.includes("carreleur")) {
     const shower = job.includes("douche");
-    return text(
+    return {
+      ...text(
       shower ? "La douche actuelle" : "L'existant",
       shower ? "Exemple : receveur à remplacer, murs faïencés jusqu'à 2 m." : "Exemple : ancien carrelage à déposer, chape à ragréer.",
       {
@@ -174,7 +256,9 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
         unit: "m2",
       },
       true,
-    );
+      { legend: "Où ?", options: ["Sol", "Murs et faïence", "Douche", "Sol et murs"] },
+      ),
+    };
   }
 
   if (name.includes("couvreur")) {
@@ -195,8 +279,17 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
   }
 
   if (name.includes("menuisier")) {
-    if (job.includes("fenêtre") || job.includes("fenetre")) {
-      return { ...text("Les fenêtres", "Exemple : bois simple vitrage, salon et chambres, volets roulants déjà là.", { label: "Nombre de fenêtres", hint: "Les fenêtres à changer, pas les mètres carrés du logement.", placeholder: "4", unit: "count" }, false), scalesPrice: true };
+    if (job.includes("porte-fenêtre") || job.includes("porte-fenetre") || job.includes("fenêtre") || job.includes("fenetre") || (job.includes("porte") && !job.includes("agencement"))) {
+      const opening = job.includes("porte-fenêtre") || job.includes("porte-fenetre") ? "portes-fenêtres" : job.includes("porte") ? "portes" : "fenêtres";
+      return { ...text(`Les ${opening}`, "Exemple : bois simple vitrage, salon et chambres.", { label: "Nombre d'ouvertures", hint: "Les ouvertures à changer, pas les mètres carrés du logement.", placeholder: "4", unit: "count" }, false), scalesPrice: true };
+    }
+    if (job.includes("parquet") || job.includes("ponçage") || job.includes("vitrif")) {
+      return text(
+        job.includes("parquet") ? "Le sol" : "Le parquet actuel",
+        job.includes("parquet") ? "Exemple : ancien carrelage, pièce sèche, parquet déjà choisi." : "Exemple : parquet ancien, rayures, pas de dépose.",
+        { label: "Surface de sol (m²)", hint: "Le sol à traiter, pas les murs. 4 m × 5 m = 20 m².", placeholder: "20", unit: "m2" },
+        true,
+      );
     }
     if (job.includes("porte")) {
       return text("La porte", "Exemple : porte d'entrée palière, blindage voulu, dimensions standard.", null, false, { legend: "Laquelle ?", options: ["Porte d'entrée", "Porte palière", "Portes intérieures", "Porte de garage"] });
@@ -207,6 +300,14 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
   if (name.includes("chauffag")) {
     if (job.includes("entretien") || job.includes("dépannage") || job.includes("depannage")) {
       return text("Le symptôme ou le dernier entretien", "Exemple : chaudière gaz qui se met en sécurité, dernier entretien il y a deux ans.", null, false, { legend: "L'installation", options: ["Chaudière gaz", "Chaudière fioul", "Pompe à chaleur", "Radiateurs électriques"] });
+    }
+    if (job.includes("sol")) {
+      return text(
+        "Le sol à chauffer",
+        "Exemple : rez-de-chaussée, chape à refaire, chauffage actuel au gaz.",
+        { label: "Surface de sol chauffé (m²)", hint: "Le sol qui recevra le chauffage, pas l'étage s'il n'est pas concerné.", placeholder: "50", unit: "m2" },
+        true,
+      );
     }
     return text(
       "Le chauffage actuel",
@@ -233,7 +334,15 @@ function chantierAsk(trade: string, work: string): ChantierAsk {
   }
 
   if (name.includes("ravalement")) {
-    return text("La façade", "Exemple : crépi fissuré, maison de deux étages, rue passante.", { label: "Surface de façade (m²)", hint: "Les murs extérieurs. 10 m de large × 6 m de haut = 60 m². Pas la surface intérieure.", placeholder: "60", unit: "m2" }, true);
+    if (job.includes("nettoyage")) {
+      return text("La façade", "Exemple : crépi encrassé, maison de deux étages, pas de fissure ouverte.", { label: "Surface de façade (m²)", hint: "Les murs extérieurs. 10 m de large × 6 m de haut = 60 m².", placeholder: "60", unit: "m2" }, false);
+    }
+    return text(
+      job.includes("extérieur") || job.includes("exterieur") || job.includes("isolation") ? "Les murs à isoler" : "La façade",
+      "Exemple : crépi fissuré, maison de deux étages, rue passante.",
+      { label: "Surface de façade (m²)", hint: "Les murs extérieurs. 10 m de large × 6 m de haut = 60 m². Pas la surface intérieure.", placeholder: "60", unit: "m2" },
+      true,
+    );
   }
 
   if (name.includes("ventilation")) {
@@ -252,13 +361,15 @@ function parseBand(range: string): { low: number; high: number } | null {
   const nums = (range.match(/\d[\d\s]*/g) ?? [])
     .map((value) => parseInt(value.replace(/\s/g, ""), 10))
     .filter((value) => !Number.isNaN(value));
-  if (nums.length < 2) return null;
-  return { low: nums[0], high: nums[1] };
+  if (nums.length === 0) return null;
+  return { low: nums[0], high: nums[1] ?? nums[0] };
 }
 
 export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, workTypes, prices }: Props) {
   const [step, setStep] = useState(0);
   const [description, setDescription] = useState("");
+  const [describing, setDescribing] = useState(false);
+  const [describeNote, setDescribeNote] = useState("");
   const [workType, setWorkType] = useState(workTypes[0] ?? "Travaux");
   const [surface, setSurface] = useState("");
   const [numberOfRooms, setNumberOfRooms] = useState("");
@@ -278,19 +389,33 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [vatChoice, setVatChoice] = useState<10 | 20 | null>(null);
+  const estimateToken = useRef(0);
+  const budgetTouched = useRef(false);
 
   const asked = chantierAsk(tradeLabel, workType);
-  const pricesAreHt = tradeLabel.toLowerCase().includes("lectricien");
-  const bandIndex = Math.max(0, workTypes.indexOf(workType));
-  const band = prices[bandIndex] ?? prices[0];
+  const quantity = parseFloat(surface.replace(",", ".").replace(/\s/g, ""));
+  const bill = useMemo(
+    () => buildBill({ trade: tradeLabel, work: workType, quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : null }),
+    [tradeLabel, workType, quantity],
+  );
+  const band = prices.find((item) => item.label === workType) ?? prices[Math.max(0, workTypes.indexOf(workType))] ?? prices[0];
+  const pricesAreHt = Boolean(band?.range.includes("HT"));
   const vatRate = vatChoice ?? (workType.toLowerCase().includes("nouvelle installation") ? 20 : 10);
 
   useEffect(() => {
+    estimateToken.current += 1;
+    budgetTouched.current = false;
     setSurface("");
     setNumberOfRooms("");
     setDetailChoice("");
+    setDescription("");
+    setDescribeNote("");
     setEstimate(null);
-  }, [workType]);
+    const selected = prices.find((item) => item.label === workType) ?? prices[Math.max(0, workTypes.indexOf(workType))];
+    const unitPrice = Boolean(selected?.range.match(/\/\s*(m²|ouverture|fenêtre|porte)/));
+    const parsed = selected && !unitPrice ? parseBand(selected.range) : null;
+    if (parsed) setBudget(budgetForAmount(parsed.low, parsed.high));
+  }, [workType, prices, workTypes]);
   const money = (amount: number) => `${amount.toLocaleString("fr-FR")} €`;
   const live = useMemo(() => {
     const rate = 1 + vatRate / 100;
@@ -302,6 +427,10 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
         ttc: `${ttcLow.toLocaleString("fr-FR")} € – ${ttcHigh.toLocaleString("fr-FR")} € TTC`,
       };
     };
+    if (estimate?.rangeLow && estimate.rangeHigh && estimate.rangeLow === estimate.rangeHigh) {
+      const unit = estimate.pricedAs === "ht" ? " HT" : "";
+      return { ht: `${estimate.rangeLow.toLocaleString("fr-FR")} €${unit}`, ttc: "Montant observé, pas une fourchette." };
+    }
     if (estimate?.rangeLow && estimate.rangeHigh) {
       if (estimate.pricedAs === "published") {
         return {
@@ -315,25 +444,27 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
     if (!parsed) return { ht: band?.range ?? "", ttc: "" };
     const surfaceValue = parseInt(surface, 10);
     const perSquare = Boolean(band?.range.includes("/ m²"));
-    const perWindow = Boolean(band?.range.includes("/ fenêtre"));
-    const factor = ((perSquare && asked.countsForPrice) || (perWindow && asked.scalesPrice)) && surfaceValue > 0 ? surfaceValue : 1;
+    const perOpening = Boolean(band?.range.includes("/ ouverture") || band?.range.includes("/ fenêtre") || band?.range.includes("/ porte"));
+    const factor = ((perSquare && asked.countsForPrice) || (perOpening && asked.scalesPrice)) && surfaceValue > 0 ? surfaceValue : 1;
     const nice = (value: number) => (value >= 200 ? Math.round(value / 10) * 10 : Math.round(value));
     const low = nice(parsed.low * factor);
     const high = nice(parsed.high * factor);
     const perSquareLabel = perSquare && factor === 1;
-    const perWindowLabel = perWindow && factor === 1;
+    const perOpeningLabel = perOpening && factor === 1;
     if (!pricesAreHt) {
       return {
-        ht: `${low.toLocaleString("fr-FR")} € – ${high.toLocaleString("fr-FR")} €${perSquareLabel ? " / m²" : perWindowLabel ? " / fenêtre" : ""}`,
-        ttc: perSquareLabel ? "Prix au mètre carré, avant actualisation par l'index." : perWindowLabel ? "Prix pour une fenêtre, avant actualisation par l'index." : "Montant publié, avant actualisation par l'index.",
+        ht: `${low.toLocaleString("fr-FR")} € – ${high.toLocaleString("fr-FR")} €${perSquareLabel ? " / m²" : perOpeningLabel ? " / ouverture" : ""}`,
+        ttc: perSquareLabel ? "Prix au mètre carré observé en 2018, avant actualisation par l'indice IPEA." : perOpeningLabel ? "Prix pour une ouverture, observé en 2018, avant actualisation par l'indice IPEA." : "Montant observé en 2018, avant actualisation par l'indice IPEA.",
       };
     }
     const ranged = asRange(low, high);
     if (!perSquareLabel) return ranged;
     return { ht: `${ranged.ht} / m²`, ttc: "Prix au mètre carré, hors taxe." };
-  }, [estimate, band, surface, vatRate, pricesAreHt, asked.countsForPrice]);
+  }, [estimate, band, surface, vatRate, pricesAreHt, asked.countsForPrice, asked.scalesPrice]);
 
   const loadEstimate = async () => {
+    const token = ++estimateToken.current;
+    const askedWork = workType;
     setLoading(true);
     try {
       const res = await fetch("/api/estimate", {
@@ -341,16 +472,24 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           description,
-          workType,
+          workType: askedWork,
           surface: ((asked.countsForPrice && asked.measure?.unit === "m2") || asked.scalesPrice) && surface ? parseInt(surface, 10) : undefined,
           budget,
           trade: tradeLabel.toLowerCase(),
           city: location || cityLabel,
         }),
       });
-      if (res.ok) setEstimate(await res.json());
+      const data = await res.json().catch(() => null);
+      if (token !== estimateToken.current) return;
+      if (res.ok && data && data.forWork === askedWork) {
+        setEstimate(data);
+        const unitPrice = Boolean(band?.range.match(/\/\s*(m²|ouverture|fenêtre|porte)/));
+        if (!budgetTouched.current && !unitPrice && data.rangeLow && data.rangeHigh) {
+          setBudget(budgetForAmount(data.rangeLow, data.rangeHigh));
+        }
+      }
     } finally {
-      setLoading(false);
+      if (token === estimateToken.current) setLoading(false);
     }
   };
 
@@ -365,6 +504,41 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
     }, 400);
     return () => clearTimeout(handle);
   }, [surface, workType, needsMeasure]);
+
+  const describeWork = () => {
+    setDescribing(true);
+    setDescribeNote("");
+    void (async () => {
+      try {
+        const res = await fetch("/api/describe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            trade: tradeLabel,
+            workType,
+            detail: detailChoice,
+            measureLabel: asked.measure?.label,
+            measureValue: surface,
+            measureUnit: asked.measure?.unit,
+            roomsLabel: asked.roomsLabel,
+            rooms: numberOfRooms,
+            notes: description,
+            city: location || cityLabel,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || "La description n'a pas pu être rédigée.");
+        setDescription(data.description || "");
+        setDescribeNote(data.source === "ia"
+          ? "Rédigé par l'IA à partir de vos réponses. Vous pouvez corriger."
+          : "Rédigé à partir de vos réponses, sans rien ajouter. Vous pouvez corriger.");
+      } catch (error) {
+        setDescribeNote(error instanceof Error ? error.message : "La description n'a pas pu être rédigée.");
+      } finally {
+        setDescribing(false);
+      }
+    })();
+  };
 
   const goNext = () => {
     if (asked.countsForPrice && asked.measure?.unit === "m2" && !(parseInt(surface, 10) > 0)) setEstimate(null);
@@ -399,6 +573,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           `Délai : ${when}`,
           publishedView ? "" : `TVA retenue : ${vatRate} %`,
           description.trim(),
+          billText(bill),
         ].filter(Boolean).join("\n");
         const res = await fetch("/api/leads", {
           method: "POST",
@@ -457,8 +632,8 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           <strong>{live.ht}</strong>
           <span>
             {publishedView
-              ? `${live.ttc ? `${live.ttc.replace(/\.$/, "")}. ` : ""}${band?.label ?? workType}.`
-              : `TVA ${vatRate} % · ${(live.ttc || "TTC selon le taux").replace(/\.$/, "")}. ${band?.label ?? workType}.`}
+              ? `${live.ttc ? `${live.ttc.replace(/\.$/, "")}. ` : ""}${workType}.`
+              : `TVA ${vatRate} % · ${(live.ttc || "TTC selon le taux").replace(/\.$/, "")}. ${workType}.`}
           </span>
         </div>
         {publishedView ? null : <div className="vat-switch">
@@ -474,7 +649,9 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
       {step === 0 && (
         <fieldset className="choice-grid">
           <legend>Quel est le chantier ?</legend>
-          {workTypes.map((type, index) => (
+          {workTypes.map((type, index) => {
+            const price = prices.find((item) => item.label === type) ?? prices[index];
+            return (
             <button
               key={type}
               type="button"
@@ -482,9 +659,10 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
               onClick={() => setWorkType(type)}
             >
               <strong>{type}</strong>
-              <span>{prices[index]?.range}{pricesAreHt && prices[index]?.range.includes("€") ? " HT" : ""}</span>
+              <span>{price?.range}{pricesAreHt && price?.range.includes("€") && !price?.range.includes("HT") ? " HT" : ""}</span>
             </button>
-          ))}
+            );
+          })}
         </fieldset>
       )}
 
@@ -518,6 +696,13 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
             {asked.textLabel}
             <textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder={asked.textHint} />
           </label>
+          <div className="span-2 describe-row">
+            <button className="quote-secondary" type="button" onClick={describeWork} disabled={describing || !workType}>
+              {describing ? "Rédaction…" : "Rédiger la description"}
+            </button>
+            {describeNote && <p>{describeNote}</p>}
+          </div>
+          <WorkBill lines={bill} />
         </div>
       )}
 
@@ -539,10 +724,10 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           </label>
           <label>
             Budget visé
-            <select value={budget} onChange={(event) => setBudget(event.target.value)}>
-              <option>Moins de 5 000 €</option>
-              <option>5 000 € – 20 000 €</option>
-              <option>Plus de 20 000 €</option>
+            <select value={budget} onChange={(event) => { budgetTouched.current = true; setBudget(event.target.value); }}>
+              {BUDGETS.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
             </select>
           </label>
           <fieldset className="choice-grid span-2">
@@ -583,6 +768,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
             {measureText ? ` · ${measureText}` : ""}
           </p>
           <p className="span-2">L&apos;estimation est gratuite, et les devis aussi. Le nom, le téléphone, l&apos;e-mail et la rue ne sont visibles que par un professionnel sélectionné.</p>
+          <WorkBill lines={bill} />
         </div>
       )}
 
@@ -645,7 +831,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           )}
           {estimate.indexNote && (
             <a className="quote-source" href={estimate.indexNote} target="_blank" rel="noreferrer">
-              Série INSEE de ce métier
+              Série INSEE IPEA
             </a>
           )}
         </div>
@@ -671,5 +857,63 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
         )}
       </div>
     </form>
+  );
+}
+
+function euroRange(low: number, high: number) {
+  const format = (amount: number) => amount.toLocaleString("fr-FR");
+  return low === high ? `${format(low)} €` : `${format(low)} – ${format(high)} €`;
+}
+
+function WorkBill({ lines }: { lines: BillLine[] }) {
+  const totals = billTotals(lines);
+  const sdes = lines.some((line) => line.source === "sdes");
+  const ademe = lines.some((line) => line.source === "ademe");
+  return (
+    <section className="bill span-2">
+      <h2>Chiffrage détaillé</h2>
+      <p>
+        {sdes
+          ? "Le montant officiel est le coût observé pour le geste entier, maisons, travaux 2022-2023. Ce n'est pas un prix au mètre carré. La ligne de détail ne s'ajoute pas."
+          : ademe
+            ? "Le prix officiel est celui observé par l'ADEME en 2018, hors taxe et hors travaux induits. Le bandeau du haut l'actualise avec l'indice IPEA. Les autres lignes n'ont pas de prix officiel : elles restent à chiffrer et ne sont pas additionnées."
+            : "Aucune source officielle ne publie de prix pour ces postes. Le bordereau fixe les quantités. L'artisan chiffre chaque ligne."}
+      </p>
+      <div className="bill-scroll">
+        <table className="bill-table">
+          <thead>
+            <tr>
+              <th>Poste</th>
+              <th>Quantité</th>
+              <th>Prix observé</th>
+              <th>Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line, index) => (
+              <tr key={`${line.label}-${index}`}>
+                <td>{line.label}</td>
+                <td>{line.quantity === null ? "—" : `${line.quantity} ${line.unit}`}</td>
+                <td>
+                  {line.unitLow === null || line.unitHigh === null
+                    ? "—"
+                    : `${euroRange(line.unitLow, line.unitHigh)}${line.source === "sdes" ? "" : line.unit === "ens." ? " HT" : ` HT / ${line.unit}`}`}
+                </td>
+                <td className={line.low === null && !line.included ? "bill-open" : ""}>
+                  {line.low === null || line.high === null
+                    ? (line.included ? "Inclus, non détaillé" : line.unitLow === null ? "À chiffrer" : "Quantité manquante")
+                    : `${euroRange(line.low, line.high)}${line.source === "sdes" ? "" : " HT"}`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="bill-total">
+        {totals.priced === 0
+          ? `${totals.open} poste${totals.open > 1 ? "s" : ""} à chiffrer.`
+          : `Total des postes officiels : ${euroRange(totals.low, totals.high)}${sdes ? "" : " HT"}${totals.open > 0 ? `. ${totals.open} poste${totals.open > 1 ? "s" : ""} à chiffrer, non additionné${totals.open > 1 ? "s" : ""}.` : "."}`}
+      </p>
+    </section>
   );
 }

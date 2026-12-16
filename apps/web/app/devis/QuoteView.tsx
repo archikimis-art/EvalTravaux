@@ -47,10 +47,12 @@ export function QuoteView({ trade, cityLabel }: Props) {
         <aside className="quote-side">
           <section className="quote-card">
             <h2>Votre repère de prix</h2>
-            <p>Ces montants situent un {trade.label.toLowerCase()}{cityLabel ? ` à ${cityLabel}` : ""}. Ils bougent avec vos réponses et l&apos;indice du métier.</p>
-            <p>{trade.slug === "electricien"
-              ? "Source : maison.fr du 7 novembre 2023, prix hors taxe, index BT47 électricité."
-              : "Source : Ootravaux, mis à jour le 15 avril 2026. La page ne précise pas si les montants sont HT ou TTC, donc le formulaire n'ajoute pas une TVA par-dessus."}</p>
+            <p>Ces montants situent un {trade.label.toLowerCase()}{cityLabel ? ` à ${cityLabel}` : ""}. Quand une source officielle donne un prix, il suit vos quantités et l&apos;indice Insee IPEA.</p>
+            <p>{trade.slug === "renovation"
+              ? "Source : SDES, enquête Trelo, travaux 2022-2023. Coûts déclarés par les propriétaires de maisons. Ce ne sont pas des prix au mètre carré."
+              : trade.prices.some((band) => band.range.includes("€"))
+                ? "Source : ADEME, étude des prix de la rénovation énergétique, 2018. Fourchette où se situe la moitié des chantiers observés, hors taxe, hors travaux induits, actualisée avec l'indice Insee IPEA."
+                : "L'ADEME, le SDES et l'Insee ne publient pas de prix pour ce métier. L'Insee ne donne qu'un indice. Aucun montant n'est donc affiché."}</p>
             <p><Link href={`/artisans?metier=${trade.slug}`}>Professionnels {trade.label.toLowerCase()} sélectionnés</Link></p>
             <ul className="quote-prices">
               {trade.prices.map((band) => (

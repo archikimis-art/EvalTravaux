@@ -8,6 +8,7 @@ export type IndexedEstimate = {
   sourceTitle: string;
   indexNote: string;
   pricedAs: "ht" | "published";
+  forWork: string;
 };
 
 type Observation = { period: string; value: number; published: string };
@@ -22,37 +23,27 @@ type Series = {
 
 const SERIES_PAGE = (idbank: string) => `https://www.insee.fr/fr/statistiques/serie/${idbank}`;
 
-const OOTRAVAUX = {
-  url: "https://www.ootravaux.fr/construction-renovation/type-construction/prix-renovation-maison-m2.html",
-  title: "Prix de rénovation d'une maison au m², Ootravaux, mis à jour le 15 avril 2026",
-  when: "15 avril 2026",
-  baseLabel: "février 2026",
+const ADEME = {
+  url: "https://www.ademe.fr/presse/communique-national/renovationenergetique-trois-etudes-pour-mieux-comprendre-les-comportements-lies-a-la-renovation-energetique/",
+  title: "ADEME, Rénovation énergétique des logements : étude des prix, 2018",
 };
 
-const MAISON = {
-  url: "https://www.maison.fr/activite/electricien/edito/renovation-electrique/prix",
-  title: "Prix de rénovation de l'électricité, maison.fr, 7 novembre 2023",
+const SDES = {
+  url: "https://www.statistiques.developpement-durable.gouv.fr/infographies/9938",
+  title: "SDES, enquête Trelo, infographie publiée le 8 décembre 2026, travaux 2022-2023",
 };
 
-/** Dernier index publié à la date de chaque page de prix, puis valeur de septembre 2026 en secours. */
-const SERIES: Record<string, Series> = {
-  bt47: { idbank: "001710979", code: "BT47", name: "électricité", base: { period: "2023-11", value: 125.2 }, lastKnown: { period: "2026-09", value: 136.4, published: "2026-11-15" } },
-  bt38: { idbank: "001710972", code: "BT38", name: "plomberie sanitaire", base: { period: "2026-02", value: 143.7 }, lastKnown: { period: "2026-09", value: 149.1, published: "2026-11-15" } },
-  bt40: { idbank: "001710973", code: "BT40", name: "chauffage central", base: { period: "2026-02", value: 131.8 }, lastKnown: { period: "2026-09", value: 134.3, published: "2026-11-15" } },
-  bt41: { idbank: "001710974", code: "BT41", name: "ventilation", base: { period: "2026-02", value: 138.0 }, lastKnown: { period: "2026-09", value: 141.0, published: "2026-11-15" } },
-  bt42: { idbank: "001710975", code: "BT42", name: "serrurerie", base: { period: "2026-02", value: 140.6 }, lastKnown: { period: "2026-09", value: 146.6, published: "2026-11-15" } },
-  bt46: { idbank: "001710978", code: "BT46", name: "peinture et revêtements muraux", base: { period: "2026-02", value: 136.6 }, lastKnown: { period: "2026-09", value: 139.8, published: "2026-11-15" } },
-  bt09: { idbank: "001710955", code: "BT09", name: "carrelage", base: { period: "2026-02", value: 132.6 }, lastKnown: { period: "2026-09", value: 134.9, published: "2026-11-15" } },
-  bt08: { idbank: "001710954", code: "BT08", name: "plâtre", base: { period: "2026-02", value: 130.1 }, lastKnown: { period: "2026-09", value: 133.9, published: "2026-11-15" } },
-  bt03: { idbank: "001710951", code: "BT03", name: "maçonnerie", base: { period: "2026-02", value: 136.7 }, lastKnown: { period: "2026-09", value: 140.3, published: "2026-11-15" } },
-  bt02: { idbank: "001710950", code: "BT02", name: "terrassements", base: { period: "2026-02", value: 137.9 }, lastKnown: { period: "2026-09", value: 147.6, published: "2026-11-15" } },
-  bt32: { idbank: "001710969", code: "BT32", name: "couverture en tuiles terre cuite", base: { period: "2026-02", value: 145.1 }, lastKnown: { period: "2026-09", value: 148.9, published: "2026-11-15" } },
-  bt18: { idbank: "001710962", code: "BT18a", name: "menuiserie intérieure", base: { period: "2026-02", value: 138.7 }, lastKnown: { period: "2026-09", value: 142.3, published: "2026-11-15" } },
-  bt19: { idbank: "001710963", code: "BT19b", name: "menuiserie extérieure", base: { period: "2026-02", value: 143.9 }, lastKnown: { period: "2026-09", value: 147.5, published: "2026-11-15" } },
-  bt50: { idbank: "001710982", code: "BT50", name: "rénovation tous corps d'état", base: { period: "2026-02", value: 137.7 }, lastKnown: { period: "2026-09", value: 141.3, published: "2026-11-15" } },
-  bt52: { idbank: "001710984", code: "BT52", name: "imperméabilité de façades", base: { period: "2026-02", value: 140.5 }, lastKnown: { period: "2026-09", value: 149.3, published: "2026-11-15" } },
-  bt01: { idbank: "001710986", code: "BT01", name: "tous corps d'état", base: { period: "2026-02", value: 135.1 }, lastKnown: { period: "2026-09", value: 139.1, published: "2026-11-15" } },
+/** IPEA résidentiel, base 2021. L'étude ADEME est redressée sur le 2e trimestre 2018. */
+const IPEA: Series = {
+  idbank: "011779962",
+  code: "IPEA",
+  name: "entretien-amélioration des bâtiments résidentiels",
+  base: { period: "2018-Q2", value: 93.7 },
+  lastKnown: { period: "2026-Q3", value: 121.4, published: "2026-11-26" },
 };
+
+const NO_OFFICIAL = "L'ADEME, le SDES et l'Insee ne publient pas de prix pour ce poste. L'Insee ne publie qu'un indice, pas un montant. Aucun prix n'est donc calculé.";
+const IPEA_FORMULA = "Formule : prix du jour = prix observé en 2018 × IPEA du jour / IPEA du 2e trimestre 2018 (93,7, base 2021).";
 
 const cache = new Map<string, { at: number; observation: Observation }>();
 
@@ -87,17 +78,18 @@ function indexSentence(series: Series, observation: Observation, fresh: boolean)
   return `Index INSEE ${series.code} ${series.name} : ${observation.value} en ${observation.period} (paru le ${observation.published || "date Insee"}), base ${series.base.value} en ${series.base.period}. Coefficient ${coefficient.toFixed(3)}.${fresh ? "" : " Dernière valeur enregistrée : l'appel Insee a échoué."}`;
 }
 
-function emptyResult(basis: string, series: Series, sourceUrl: string, sourceTitle: string): IndexedEstimate {
+function emptyResult(basis: string, forWork = ""): IndexedEstimate {
   return {
     lines: [],
     total: 0,
     rangeLow: 0,
     rangeHigh: 0,
     basis,
-    sourceUrl,
-    sourceTitle,
-    indexNote: SERIES_PAGE(series.idbank),
+    sourceUrl: "",
+    sourceTitle: "",
+    indexNote: "",
     pricedAs: "published",
+    forWork,
   };
 }
 
@@ -110,6 +102,7 @@ async function priceRange(input: {
   sourceTitle: string;
   pricedAs: "ht" | "published";
   formula: string;
+  forWork: string;
 }): Promise<IndexedEstimate> {
   const { observation, fresh } = await latest(input.series);
   const coefficient = observation.value / input.series.base.value;
@@ -129,90 +122,74 @@ async function priceRange(input: {
     sourceTitle: input.sourceTitle,
     indexNote: SERIES_PAGE(input.series.idbank),
     pricedAs: input.pricedAs,
+    forWork: input.forWork,
   };
 }
 
-async function electricEstimate(work: string, surface: number, given: boolean): Promise<IndexedEstimate> {
-  const series = SERIES.bt47;
-  const surfaceNote = given ? `${surface} m² au sol` : "surface non indiquée, hypothèse de 70 m² au sol";
-  if (work.includes("dépannage") || work.includes("depannage")) {
-    return emptyResult(
-      "La page citée ne publie pas de forfait de dépannage. Aucun prix n'est donc calculé pour ce poste.",
-      series,
-      MAISON.url,
-      MAISON.title,
-    );
-  }
-  let low0: number;
-  let high0: number;
-  let what: string;
-  if (work.includes("tableau")) {
-    low0 = 800;
-    high0 = 2000;
-    what = `Remplacement d'un tableau par un modèle neuf : 800 à 2 000 € HT, forfait publié. ${surfaceNote}.`;
-  } else {
-    low0 = 120 * surface;
-    high0 = 150 * surface;
-    what = work.includes("nouvelle installation")
-      ? `La page citée ne distingue pas l'installation neuve. On reprend sa rénovation complète sans chauffage : 120 à 150 € HT/m². ${surfaceNote}.`
-      : `Rénovation électrique complète sans chauffage : 120 à 150 € HT/m². ${surfaceNote}.`;
-  }
-  return priceRange({
-    series,
-    low0,
-    high0,
-    what: `Prix du 7 novembre 2023. ${what}`,
-    sourceUrl: MAISON.url,
-    sourceTitle: MAISON.title,
-    pricedAs: "ht",
-    formula: "Formule : prix du jour = prix cité × BT47 du jour / BT47 de novembre 2023.",
-  });
-}
-
-type Job = {
+type Observed = {
   trade: string;
   work?: string;
-  series: Series;
   low?: number;
   high?: number;
-  unit?: "m2" | "flat";
+  per?: "m2" | "count";
+  indexed?: boolean;
+  source?: "ademe" | "sdes";
   what: string;
 };
 
-const PUBLISHED_FORMULA = "Formule : prix du jour = prix cité × index du jour / index de février 2026. La page donne des montants fournitures et pose comprises, sans préciser HT ou TTC : la TVA n'est pas ajoutée une seconde fois.";
-
-function jobs(surface: number, given: boolean): Job[] {
-  const area = given ? `${surface} m² indiqués` : "surface non indiquée, hypothèse de 70 m²";
+function observed(surface: number, given: boolean): Observed[] {
+  const qty = (unit: string) => (given ? `${surface} ${unit} indiqués` : `quantité non indiquée, fourchette pour 1 ${unit}`);
+  const band = (low: number, high: number, median: number, unit: string, n?: number) =>
+    `la moitié des chantiers se situe entre ${low} et ${high} € HT${unit} (médiane ${median} €${n ? `, ${n} opérations` : ""}). Hors travaux induits.`;
   return [
-    { trade: "plombier", work: "dépannage", series: SERIES.bt38, what: "La page du 15 avril 2026 ne publie pas de forfait de dépannage plomberie. Aucun montant n'est calculé." },
-    { trade: "plombier", work: "salle", series: SERIES.bt38, low: 850, high: 6500, unit: "flat", what: "Rénovation de la salle de bain : 850 à 6 500 €, fournitures et pose, forfait publié." },
-    { trade: "plombier", series: SERIES.bt38, low: 490, high: 2900, unit: "flat", what: "Intervention sur les réseaux d'eau froide et d'eau chaude : 490 à 2 900 €, forfait publié." },
-    { trade: "rénovation", work: "rafra", series: SERIES.bt50, low: 150 * surface, high: 520 * surface, unit: "flat", what: `Rénovation légère : 150 à 520 €/m². ${area}.` },
-    { trade: "rénovation", work: "partielle", series: SERIES.bt50, low: 250 * surface, high: 950 * surface, unit: "flat", what: `Rénovation intermédiaire : 250 à 950 €/m², tableau récapitulatif de la page. ${area}.` },
-    { trade: "rénovation", series: SERIES.bt50, low: 950 * surface, high: 1500 * surface, unit: "flat", what: `Rénovation lourde : à partir de 950 €/m² dans le tableau, et jusqu'à 150 000 € pour 100 m² dans la FAQ, soit 1 500 €/m². ${area}.` },
-    { trade: "peintre", series: SERIES.bt46, low: 15 * surface, high: 48 * surface, unit: "flat", what: `Peinture des murs, cloisons et plafonds : 15 à 48 €/m². La page ne distingue pas la pièce, l'appartement et la maison. ${area}.` },
-    { trade: "plâtrier", series: SERIES.bt08, low: 10 * surface, high: 20 * surface, unit: "flat", what: `Reprise des fissures et trous, enduit de rebouchage : 10 à 20 €/m². ${area}.` },
-    { trade: "platrier", series: SERIES.bt08, low: 10 * surface, high: 20 * surface, unit: "flat", what: `Reprise des fissures et trous, enduit de rebouchage : 10 à 20 €/m². ${area}.` },
-    { trade: "plaquiste", work: "doublage", series: SERIES.bt08, low: 40 * surface, high: 100 * surface, unit: "flat", what: `Isolation des murs par l'intérieur : 40 à 100 €/m². ${area}.` },
-    { trade: "plaquiste", series: SERIES.bt08, what: "La page du 15 avril 2026 ne publie pas de prix de cloison ni de faux plafond. Aucun montant n'est calculé." },
-    { trade: "carreleur", series: SERIES.bt09, low: 35 * surface, high: 240 * surface, unit: "flat", what: `Pose d'un carrelage, faïence comprise : 35 à 240 €/m², fournitures et pose. ${area}.` },
-    { trade: "menuisier", work: "fenêtre", series: SERIES.bt19, low: 250 * (given ? surface : 1), high: 650 * (given ? surface : 1), unit: "flat", what: given ? `Remplacement de ${surface} fenêtre${surface > 1 ? "s" : ""} : 250 à 650 € par fenêtre.` : "Remplacement des fenêtres : 250 à 650 € par fenêtre. Nombre non indiqué, la fourchette vaut pour une fenêtre." },
-    { trade: "menuisier", series: SERIES.bt18, what: "La page du 15 avril 2026 ne publie pas de prix de porte ni d'agencement. Aucun montant n'est calculé." },
-    { trade: "chauffagiste", work: "pompe", series: SERIES.bt40, low: 6000, high: 16000, unit: "flat", what: "Pose d'une pompe à chaleur : 6 000 à 16 000 €, forfait publié." },
-    { trade: "chauffagiste", work: "chaudière", series: SERIES.bt40, low: 2000, high: 10000, unit: "flat", what: "Installation d'une chaudière au gaz : 2 000 à 10 000 €, forfait publié." },
-    { trade: "chauffagiste", series: SERIES.bt40, what: "La page du 15 avril 2026 ne publie pas de forfait d'entretien ou de dépannage chauffage. Aucun montant n'est calculé." },
-    { trade: "maçon", work: "dalle", series: SERIES.bt03, low: 20 * surface, high: 38 * surface, unit: "flat", what: `Pose d'une chape de béton : 20 à 38 €/m². ${area}.` },
-    { trade: "maçon", series: SERIES.bt03, what: "La page du 15 avril 2026 ne publie pas de prix d'ouverture de mur ni de reprise localisée. Aucun montant n'est calculé." },
-    { trade: "macon", work: "dalle", series: SERIES.bt03, low: 20 * surface, high: 38 * surface, unit: "flat", what: `Pose d'une chape de béton : 20 à 38 €/m². ${area}.` },
-    { trade: "macon", series: SERIES.bt03, what: "La page du 15 avril 2026 ne publie pas de prix d'ouverture de mur ni de reprise localisée. Aucun montant n'est calculé." },
-    { trade: "couvreur", series: SERIES.bt32, what: "La page du 15 avril 2026 cite la réfection de toiture sans publier de prix au m². L'index affiché est celui des tuiles en terre cuite. Aucun montant n'est calculé." },
-    { trade: "serrurier", series: SERIES.bt42, what: "La page du 15 avril 2026 ne publie pas de prix de serrurerie. Aucun montant n'est calculé." },
-    { trade: "terrassier", series: SERIES.bt02, what: "La page du 15 avril 2026 ne publie pas de prix de terrassement. Aucun montant n'est calculé." },
-    { trade: "paysagiste", series: SERIES.bt02, what: "Il n'existe pas d'index BT paysagiste. La page du 15 avril 2026 ne publie pas de prix de jardin. Aucun montant n'est calculé." },
-    { trade: "architecte", series: SERIES.bt01, what: "La page du 15 avril 2026 rappelle quand un architecte est obligatoire, sans publier de barème d'honoraires. Aucun montant n'est calculé." },
-    { trade: "ravalement", series: SERIES.bt52, low: 40 * surface, high: 110 * surface, unit: "flat", what: `Ravalement de façade : 40 à 110 €/m². ${area}.` },
-    { trade: "ventilation", work: "entretien", series: SERIES.bt41, what: "La page du 15 avril 2026 ne publie pas d'entretien de VMC. Aucun montant n'est calculé." },
-    { trade: "ventilation", series: SERIES.bt41, low: 4500, high: 15000, unit: "flat", what: "Pose d'une VMC double flux : 4 500 à 15 000 €. La page ne publie pas le remplacement d'une VMC simple à part." },
+    { trade: "plombier", work: "thermodynamique", low: 2549, high: 3497, indexed: true, source: "ademe", what: `Chauffe-eau thermodynamique : ${band(2549, 3497, 2874, "", 66)}` },
+    { trade: "plombier", work: "solaire combiné", low: 12683, high: 19766, indexed: true, source: "ademe", what: `Système solaire combiné : ${band(12683, 19766, 16884, "", 38)}` },
+    { trade: "plombier", work: "solaire", low: 6069, high: 8310, indexed: true, source: "ademe", what: `Chauffe-eau solaire individuel : ${band(6069, 8310, 7142, "", 260)}` },
+    { trade: "plombier", what: NO_OFFICIAL },
+    { trade: "plaquiste", work: "comble", low: 26 * (given ? surface : 1), high: 57 * (given ? surface : 1), per: "m2", indexed: true, source: "ademe", what: `Combles perdus : ${band(26, 57, 40, "/m²")}. ${qty("m²")}.` },
+    { trade: "plaquiste", work: "rampant", low: 48 * (given ? surface : 1), high: 89 * (given ? surface : 1), per: "m2", indexed: true, source: "ademe", what: `Rampants : ${band(48, 89, 65, "/m²")}. ${qty("m²")}.` },
+    { trade: "plaquiste", work: "plancher", low: 40 * (given ? surface : 1), high: 60 * (given ? surface : 1), per: "m2", indexed: true, source: "ademe", what: `Plancher bas : ${band(40, 60, 49, "/m²")}. ${qty("m²")}.` },
+    { trade: "plaquiste", work: "intérieur", low: 42 * (given ? surface : 1), high: 71 * (given ? surface : 1), per: "m2", indexed: true, source: "ademe", what: `Isolation des murs par l'intérieur : ${band(42, 71, 55, "/m²")}. ${qty("m²")}.` },
+    { trade: "plaquiste", work: "interieur", low: 42 * (given ? surface : 1), high: 71 * (given ? surface : 1), per: "m2", indexed: true, source: "ademe", what: `Isolation des murs par l'intérieur : ${band(42, 71, 55, "/m²")}. ${qty("m²")}.` },
+    { trade: "plaquiste", what: NO_OFFICIAL },
+    { trade: "ravalement", work: "extérieur", low: 111 * (given ? surface : 1), high: 181 * (given ? surface : 1), per: "m2", indexed: true, source: "ademe", what: `Isolation par l'extérieur : ${band(111, 181, 148, "/m²")}. ${qty("m²")}.` },
+    { trade: "ravalement", work: "exterieur", low: 111 * (given ? surface : 1), high: 181 * (given ? surface : 1), per: "m2", indexed: true, source: "ademe", what: `Isolation par l'extérieur : ${band(111, 181, 148, "/m²")}. ${qty("m²")}.` },
+    { trade: "ravalement", what: NO_OFFICIAL },
+    { trade: "chauffagiste", work: "entretien", what: NO_OFFICIAL },
+    { trade: "chauffagiste", work: "dépannage", what: NO_OFFICIAL },
+    { trade: "chauffagiste", work: "depannage", what: NO_OFFICIAL },
+    { trade: "chauffagiste", work: "sol", what: NO_OFFICIAL },
+    { trade: "chauffagiste", work: "air-air", low: 4699, high: 11283, indexed: true, source: "ademe", what: `Pompe à chaleur air-air : ${band(4699, 11283, 6629, "", 11)} L'échantillon est étroit.` },
+    { trade: "chauffagiste", work: "air-eau", low: 9797, high: 14846, indexed: true, source: "ademe", what: `Pompe à chaleur air-eau : ${band(9797, 14846, 12668, "", 48)}` },
+    { trade: "chauffagiste", work: "bois", low: 3772, high: 6677, indexed: true, source: "ademe", what: `Chaudière bois : ${band(3772, 6677, 5041, "", 421)}` },
+    { trade: "chauffagiste", work: "gaz", low: 3880, high: 6822, indexed: true, source: "ademe", what: `Chaudière gaz : ${band(3880, 6822, 5286, "", 237)}` },
+    { trade: "chauffagiste", work: "poêle", low: 3685, high: 5856, indexed: true, source: "ademe", what: `Poêle : ${band(3685, 5856, 4771, "", 355)}` },
+    { trade: "chauffagiste", work: "poele", low: 3685, high: 5856, indexed: true, source: "ademe", what: `Poêle : ${band(3685, 5856, 4771, "", 355)}` },
+    { trade: "chauffagiste", what: NO_OFFICIAL },
+    { trade: "menuisier", work: "porte-fenêtre", low: 709 * (given ? surface : 1), high: 1519 * (given ? surface : 1), per: "count", indexed: true, source: "ademe", what: `Porte-fenêtre : ${band(709, 1519, 928, " par ouverture")}. ${qty("ouverture")}.` },
+    { trade: "menuisier", work: "porte-fenetre", low: 709 * (given ? surface : 1), high: 1519 * (given ? surface : 1), per: "count", indexed: true, source: "ademe", what: `Porte-fenêtre : ${band(709, 1519, 928, " par ouverture")}. ${qty("ouverture")}.` },
+    { trade: "menuisier", work: "fenêtre", low: 381 * (given ? surface : 1), high: 850 * (given ? surface : 1), per: "count", indexed: true, source: "ademe", what: `Fenêtre : ${band(381, 850, 563, " par ouverture")}. ${qty("ouverture")}.` },
+    { trade: "menuisier", work: "fenetre", low: 381 * (given ? surface : 1), high: 850 * (given ? surface : 1), per: "count", indexed: true, source: "ademe", what: `Fenêtre : ${band(381, 850, 563, " par ouverture")}. ${qty("ouverture")}.` },
+    { trade: "menuisier", work: "porte", low: 1438 * (given ? surface : 1), high: 2364 * (given ? surface : 1), per: "count", indexed: true, source: "ademe", what: `Porte : ${band(1438, 2364, 1961, " par ouverture")}. ${qty("ouverture")}.` },
+    { trade: "menuisier", what: NO_OFFICIAL },
+    { trade: "ventilation", work: "entretien", what: NO_OFFICIAL },
+    { trade: "ventilation", work: "double", low: 3508, high: 5504, indexed: true, source: "ademe", what: `VMC double flux : ${band(3508, 5504, 4493, "", 19)}` },
+    { trade: "ventilation", work: "hygro b", low: 870, high: 1426, indexed: true, source: "ademe", what: `VMC hygroréglable B : ${band(870, 1426, 1155, "", 144)}` },
+    { trade: "ventilation", work: "hygro a", low: 803, high: 1280, indexed: true, source: "ademe", what: `VMC hygroréglable A : ${band(803, 1280, 999, "", 36)}` },
+    { trade: "ventilation", work: "simple", low: 672, high: 1193, indexed: true, source: "ademe", what: `VMC simple flux : ${band(672, 1193, 876, "", 27)}` },
+    { trade: "ventilation", what: NO_OFFICIAL },
+    { trade: "rénovation", work: "murs", low: 9000, high: 9000, source: "sdes", what: "Isolation des murs : coût médian 9 000 € déclaré par les propriétaires de maisons, travaux 2022-2023. Ce n'est pas un prix au mètre carré." },
+    { trade: "rénovation", work: "ouverture", low: 7000, high: 7000, source: "sdes", what: "Ouvertures : coût médian 7 000 € déclaré par les propriétaires de maisons, travaux 2022-2023." },
+    { trade: "rénovation", work: "chauffage", low: 5500, high: 5500, source: "sdes", what: "Chauffage : coût médian 5 500 € déclaré par les propriétaires de maisons, travaux 2022-2023." },
+    { trade: "rénovation", work: "climatisation", low: 4000, high: 4000, source: "sdes", what: "Climatisation : coût médian 4 000 € déclaré par les propriétaires de maisons, travaux 2022-2023." },
+    { trade: "rénovation", work: "toiture", low: 3750, high: 3750, source: "sdes", what: "Isolation de la toiture et des combles : coût médian 3 750 € déclaré par les propriétaires de maisons, travaux 2022-2023." },
+    { trade: "rénovation", work: "comble", low: 3750, high: 3750, source: "sdes", what: "Isolation de la toiture et des combles : coût médian 3 750 € déclaré par les propriétaires de maisons, travaux 2022-2023." },
+    { trade: "rénovation", work: "plancher", low: 2600, high: 2600, source: "sdes", what: "Isolation des planchers : coût médian 2 600 € déclaré par les propriétaires de maisons, travaux 2022-2023." },
+    { trade: "rénovation", work: "eau", low: 1600, high: 1600, source: "sdes", what: "Eau chaude sanitaire : coût médian 1 600 € déclaré par les propriétaires de maisons, travaux 2022-2023." },
+    { trade: "rénovation", work: "ventilation", low: 750, high: 750, source: "sdes", what: "Ventilation : coût médian 750 € déclaré par les propriétaires de maisons, travaux 2022-2023." },
+    { trade: "rénovation", work: "ensemble", low: 11000, high: 11000, source: "sdes", what: "Travaux énergétiques d'une maison : coût moyen 11 000 € déclaré pour 2022-2023. Ce n'est pas une fourchette." },
+    { trade: "renovation", work: "murs", low: 9000, high: 9000, source: "sdes", what: "Isolation des murs : coût médian 9 000 € déclaré par les propriétaires de maisons, travaux 2022-2023. Ce n'est pas un prix au mètre carré." },
+    { trade: "renovation", what: NO_OFFICIAL },
   ];
 }
 
@@ -224,37 +201,42 @@ export async function indexedEstimate(input: {
   const trade = (input.trade ?? "").toLowerCase();
   const work = (input.workType ?? "").toLowerCase();
   const given = Boolean(input.surface && input.surface > 0);
-  const surface = given ? input.surface! : 70;
-
-  if (trade.includes("lectricien")) return electricEstimate(work, surface, given);
-
-  const job = jobs(surface, given).find((item) => trade.includes(item.trade) && (!item.work || work.includes(item.work)));
-  if (!job) {
-    return emptyResult(
-      "Aucun barème daté n'est enregistré pour ce métier. Aucun montant n'est calculé.",
-      SERIES.bt01,
-      OOTRAVAUX.url,
-      OOTRAVAUX.title,
-    );
+  const surface = given ? input.surface! : 1;
+  const item = observed(surface, given)
+    .filter((entry) => trade.includes(entry.trade) && Boolean(entry.work) && work.includes(entry.work!))
+    .sort((left, right) => (right.work?.length ?? 0) - (left.work?.length ?? 0))[0];
+  const asked = input.workType ?? "";
+  if (!item || item.low === undefined || item.high === undefined) {
+    return emptyResult(item?.what || NO_OFFICIAL, asked);
   }
-  if (job.low === undefined || job.high === undefined) {
-    const { observation, fresh } = await latest(job.series);
+  if (item.source === "sdes") {
     return {
-      ...emptyResult(`${job.what} ${indexSentence(job.series, observation, fresh)}`, job.series, OOTRAVAUX.url, OOTRAVAUX.title),
+      lines: [{ label: "Coût observé", amount: item.low }],
+      total: item.low,
+      rangeLow: item.low,
+      rangeHigh: item.high,
+      basis: item.what,
+      sourceUrl: SDES.url,
+      sourceTitle: SDES.title,
+      indexNote: "",
+      pricedAs: "published",
+      forWork: asked,
     };
   }
   return priceRange({
-    series: job.series,
-    low0: job.low,
-    high0: job.high,
-    what: `Prix du ${OOTRAVAUX.when}. ${job.what}`,
-    sourceUrl: OOTRAVAUX.url,
-    sourceTitle: OOTRAVAUX.title,
-    pricedAs: "published",
-    formula: PUBLISHED_FORMULA,
+    series: IPEA,
+    low0: item.low,
+    high0: item.high,
+    what: `Étude ADEME 2018, prix hors taxe. ${item.what}`,
+    sourceUrl: ADEME.url,
+    sourceTitle: ADEME.title,
+    pricedAs: "ht",
+    formula: IPEA_FORMULA,
+    forWork: asked,
   });
 }
 
 export async function indexedElectricEstimate(input: { workType?: string; surface?: number }): Promise<IndexedEstimate> {
   return indexedEstimate({ ...input, trade: "électricien" });
 }
+

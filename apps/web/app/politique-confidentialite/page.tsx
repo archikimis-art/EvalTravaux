@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackArrow } from "../components/BackArrow";
 
 export const metadata = {
   title: "Politique de confidentialité – EvalTravaux",
@@ -8,7 +9,7 @@ export const metadata = {
 export default function PolitiqueConfidentialitePage() {
   return (
     <main style={{ minHeight: "100vh", padding: "120px 24px 80px", maxWidth: 720, margin: "0 auto", fontFamily: "'Poppins', system-ui, sans-serif" }}>
-      <Link href="/" style={{ color: "#0f2b46", textDecoration: "none", fontSize: 16, marginBottom: 32, display: "inline-block" }}>← Retour à l&apos;accueil</Link>
+      <div style={{ marginBottom: 32 }}><BackArrow /></div>
       <h1 style={{ fontSize: "2rem", fontWeight: 700, color: "#0f172a", margin: "0 0 32px" }}>Politique de confidentialité</h1>
       <div style={{ color: "#475569", lineHeight: 1.8, fontSize: 15 }}>
         <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "#0f172a", marginTop: 32 }}>Données collectées</h2>

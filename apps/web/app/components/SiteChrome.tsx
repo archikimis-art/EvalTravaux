@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackArrow } from "./BackArrow";
 
 type HeaderProps = {
   audience?: "client" | "artisan";
@@ -10,9 +11,12 @@ export function SiteHeader({ audience = "client", ctaHref }: HeaderProps) {
   return (
     <header className="home-header">
       <div className="home-header-inner">
-        <Link href="/" className="home-brand">
-          Eval<em>Travaux</em>
-        </Link>
+        <div className="home-brand-row">
+          <BackArrow />
+          <Link href="/" className="home-brand">
+            Eval<em>Travaux</em>
+          </Link>
+        </div>
         <nav className="home-nav">
           <Link className="home-link" href="/#metiers">
             Métiers
