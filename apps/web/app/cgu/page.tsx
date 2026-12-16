@@ -12,6 +12,15 @@ export default function CguPage() {
     <LegalPage title="Conditions Générales d'Utilisation">
       <p>Dernière mise à jour : 16 décembre 2026.</p>
 
+      <LegalSection title="Version bêta">
+        <p>
+          Le site {LEGAL.siteName} est actuellement proposé en <strong>version bêta</strong>. Des
+          fonctionnalités peuvent évoluer, être temporairement indisponibles ou comporter des
+          imperfections. En continuant à utiliser le service, vous acceptez ce caractère
+          expérimental.
+        </p>
+      </LegalSection>
+
       <LegalSection title="1. Objet">
         <p>
           Les présentes CGU définissent les conditions d&apos;accès et d&apos;utilisation du site{" "}

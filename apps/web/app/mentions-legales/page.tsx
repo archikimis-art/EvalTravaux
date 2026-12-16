@@ -10,6 +10,13 @@ export const metadata = {
 export default function MentionsLegalesPage() {
   return (
     <LegalPage title="Mentions légales">
+      <LegalSection title="Version bêta">
+        <p>
+          Le site est publié en <strong>version bêta</strong> : service en cours d&apos;amélioration,
+          susceptible d&apos;évolutions et d&apos;interruptions ponctuelles.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Éditeur du site">
         <p>
           Le site {LEGAL.siteUrl.replace("https://", "")} est édité par {LEGAL.publisherName}.
