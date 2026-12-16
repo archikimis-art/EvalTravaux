@@ -5,9 +5,19 @@ import { AppModule } from "./modules/app.module";
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix("api");
-  const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:3000";
-  const origins = corsOrigin.split(",").map((o) => o.trim()).filter(Boolean);
-  app.enableCors({ origin: origins.length > 1 ? origins : origins[0] || "http://localhost:3000" });
+  const fromEnv = (process.env.CORS_ORIGIN || "http://localhost:3000")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  const origins = [
+    ...new Set([
+      ...fromEnv,
+      "https://www.evaltravaux.fr",
+      "https://evaltravaux.fr",
+      "https://evaltravaux-va3n.onrender.com",
+    ]),
+  ];
+  app.enableCors({ origin: origins });
   await app.listen(process.env.PORT || 3001);
 }
 

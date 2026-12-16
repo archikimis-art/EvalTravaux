@@ -11,21 +11,18 @@ services:
     name: evaltravaux-api
     region: frankfurt
     plan: free
-    rootDir: services/api
     branch: main
-    buildCommand: npm install && npx prisma generate && npm run build && npx prisma migrate deploy && npm run prisma:seed
-    startCommand: npm run start
+    buildCommand: npm install --include=dev && npx prisma generate --schema services/api/prisma/schema.prisma && npm run build -w api && npx prisma migrate deploy --schema services/api/prisma/schema.prisma && npm run prisma:seed -w api
+    startCommand: npm run start -w api
     envVars:
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        value: https://evaltravaux.fr,https://www.evaltravaux.fr,https://evaltravaux.paris
+        value: https://www.evaltravaux.fr,https://evaltravaux.fr,https://evaltravaux-va3n.onrender.com
       - key: NODE_ENV
         value: production
-      - key: STRIPE_SECRET_KEY
-        sync: false
 
   # Frontend Next.js
   - type: web
