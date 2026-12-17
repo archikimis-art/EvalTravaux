@@ -16,9 +16,6 @@ export function SiteHeader({ audience = "client", ctaHref }: HeaderProps) {
           <Link href="/" className="home-brand">
             Eval<em>Travaux</em>
           </Link>
-          <span className="home-beta" title="Version de test publique">
-            Bêta
-          </span>
         </div>
         <nav className="home-nav">
           <Link className="home-link" href="/#metiers">
@@ -55,7 +52,7 @@ export function SiteFooter() {
     <footer className="home-footer">
       <div className="home-footer-inner">
         <strong>
-          EvalTravaux <span className="home-beta home-beta-footer">Bêta</span>
+          EvalTravaux <span className="home-beta home-beta-footer">Version Bêta</span>
         </strong>
         <nav>
           <Link href="/artisans">Artisans sélectionnés</Link>
@@ -67,7 +64,7 @@ export function SiteFooter() {
           <Link href="/politique-confidentialite">Confidentialité</Link>
           <Link href="/cookies">Cookies</Link>
         </nav>
-        <p>© {new Date().getFullYear()} EvalTravaux — version bêta</p>
+        <p>© {new Date().getFullYear()} EvalTravaux</p>
       </div>
     </footer>
   );

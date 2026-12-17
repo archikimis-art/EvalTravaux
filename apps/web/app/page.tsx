@@ -41,10 +41,10 @@ export default async function HomePage() {
       <section className="home-hero">
         <div className="home-hero-inner">
           <div>
-            <p className="home-kicker">Version bêta · Pour vos travaux</p>
+            <p className="home-kicker">Pour vos travaux</p>
             <h1>Évaluez vos travaux et obtenez des devis gratuits.</h1>
             <p className="lead">
-              Site en version bêta. Une estimation gratuite de vos travaux, établie à partir de vos données. Ensuite, jusqu&apos;à 5 devis gratuits d&apos;artisans et de professionnels sélectionnés.
+              Une estimation gratuite de vos travaux, établie à partir de vos données. Ensuite, jusqu&apos;à 5 devis gratuits d&apos;artisans et de professionnels sélectionnés.
             </p>
             <HomeStart />
             <ul className="home-pills">
