@@ -7,7 +7,7 @@ import { FREE_UNTIL_LISTED_ARTISANS } from "../../lib/monetization";
 import { JsonLd } from "../components/JsonLd";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 
-const TITLE = "Demandes de travaux pour les artisans et les entreprises";
+const TITLE = "Devis de travaux pour les artisans et les entreprises";
 const DESCRIPTION =
   "Artisans et entreprises du bâtiment : lisez les demandes de votre métier et choisissez les chantiers. L'inscription est ouverte.";
 
@@ -38,7 +38,7 @@ export default function ProHomePage() {
       <section className="quote-hero">
         <div className="quote-wrap">
           <p className="home-kicker">Pour les artisans et les entreprises</p>
-          <h1>Recevez des demandes de travaux de votre métier.</h1>
+          <h1>Recevez des devis de travaux de votre métier.</h1>
           <p>
             Plomberie, toiture, façade, chauffage ou rénovation : chaque demande décrit un chantier. Vous la lisez, puis vous décidez d&apos;y répondre.
           </p>
