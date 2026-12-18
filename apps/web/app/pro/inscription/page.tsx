@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TRADES } from "../../../config/trades";
 import { FREE_UNTIL_LISTED_ARTISANS } from "../../../lib/monetization";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
@@ -32,6 +32,13 @@ export default function ProInscriptionPage() {
   const [newsletter, setNewsletter] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("activite");
+    if (asked && TRADES.some((trade) => trade.slug === asked)) {
+      setActivity(asked);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,8 +99,8 @@ export default function ProInscriptionPage() {
       <div className="pro-layout">
           <form id="compte" className="quote-form" onSubmit={handleSubmit}>
             <div className="quote-form-head">
-              <h1>Créer un espace artisan</h1>
-              <p>Les champs marqués d&apos;une étoile sont obligatoires.</p>
+              <h1>Créer l&apos;espace de votre entreprise</h1>
+              <p>Artisans, entreprises et architectes : les champs marqués d&apos;une étoile sont obligatoires.</p>
             </div>
               <div>
                 <label className="block text-sm font-semibold text-slate-800 mb-1">Votre activité principale *</label>
@@ -242,23 +249,23 @@ export default function ProInscriptionPage() {
               </button>
             </form>
         <aside className="quote-card">
-          <h2>Ce que vous recevez</h2>
+          <h2>Pour votre entreprise</h2>
           <div className="pro-points">
             <div>
               <strong>Les demandes de votre métier</strong>
-              <p>L&apos;inscription est immédiate, et les demandes restent gratuites tant que moins de {FREE_UNTIL_LISTED_ARTISANS} artisans sont publiés. La publicité est l&apos;autre revenu du site. Les crédits n&apos;arriveront qu&apos;après ce seuil.</p>
+              <p>Vous ne voyez que l&apos;activité choisie : plomberie, toiture, façade, chauffage ou une autre. L&apos;inscription est immédiate. Les demandes restent gratuites tant que moins de {FREE_UNTIL_LISTED_ARTISANS} artisans sont publiés.</p>
             </div>
             <div>
-              <strong>Vous choisissez</strong>
-              <p>Vous voyez le chantier tout de suite. Le devis ne part que si l&apos;extrait Kbis et l&apos;attestation sont en cours de validité.</p>
+              <strong>Vous choisissez le chantier</strong>
+              <p>La ville, le type de travaux et la description sont lisibles avant votre réponse. Vous chiffrez, ou vous passez.</p>
             </div>
             <div>
               <strong>Le prix vient de vous</strong>
-              <p>L&apos;estimation du site est une fourchette. Votre devis, lui, est le seul prix engagé.</p>
+              <p>L&apos;estimation montrée au particulier est une fourchette. Le seul prix engagé est celui de votre devis.</p>
             </div>
             <div>
-              <strong>La vitrine se mérite</strong>
-              <p>Le chantier ou le site, et le SIRET pour le RGE, servent à la page publique. Ils ne bloquent ni l&apos;inscription ni la réponse.</p>
+              <strong>Votre page publique</strong>
+              <p>Un chantier réalisé ou le site de l&apos;entreprise, et le SIRET pour le badge RGE, servent à la vitrine. Ils ne bloquent ni l&apos;inscription ni la réponse.</p>
             </div>
           </div>
           <p className="auth-note">

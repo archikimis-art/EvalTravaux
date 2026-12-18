@@ -2,7 +2,26 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { TRADES } from "../../config/trades";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
+
+const LEAD_STATUS: Record<string, string> = {
+  NEW: "Nouvelle",
+  ASSIGNED: "Transmise",
+  IN_PROGRESS: "En cours",
+  COMPLETED: "Terminée",
+  CLOSED: "Fermée",
+};
+
+function tradeName(slug: string): string {
+  return TRADES.find((item) => item.slug === slug)?.label ?? slug;
+}
+
+function notifiedLabel(count: number): string {
+  if (count <= 0) return "Aucun professionnel prévenu";
+  if (count === 1) return "1 professionnel prévenu";
+  return `${count} professionnels prévenus`;
+}
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 const TOKEN_KEY = "evaltravaux_token";
@@ -199,7 +218,7 @@ export function AdminClient() {
           </article>
           <article className="dash-stat">
             <span>Alerte e-mail</span>
-            <strong style={{ fontSize: "1rem" }}>ADMIN_NOTIFY_EMAIL</strong>
+            <strong style={{ fontSize: "1rem" }}>Pas encore envoyée</strong>
           </article>
         </div>
 
@@ -207,28 +226,22 @@ export function AdminClient() {
           <article className="quote-card">
             <h2>Dernières demandes de devis</h2>
             {leads.length === 0 && <p>Aucune demande pour l&apos;instant.</p>}
-            {leads.map((lead) => (
+            {leads.map((lead) => {
+              const name = [lead.contactFirstName, lead.contactLastName].filter(Boolean).join(" ");
+              return (
               <div className="lead-row" key={lead.id}>
                 <strong>{lead.title}</strong>
-                <p>
-                  {lead.trade} · {[lead.city, lead.postalCode].filter(Boolean).join(" ")} · {lead.status}
-                </p>
-                <p>
-                  {[lead.contactFirstName, lead.contactLastName].filter(Boolean).join(" ") || "Sans nom"}
-                  {lead.contactEmail ? ` · ${lead.contactEmail}` : ""}
-                  {lead.contactPhone ? ` · ${lead.contactPhone}` : ""}
-                </p>
-                <p>
-                  {lead.budgetMin != null || lead.budgetMax != null
-                    ? `Budget ${(lead.budgetMin ?? 0).toLocaleString("fr-FR")} – ${(lead.budgetMax ?? 0).toLocaleString("fr-FR")} €`
-                    : "Budget non renseigné"}
-                  {" · "}
-                  {lead.professionalsNotified} pro(s) notifié(s)
-                  {" · "}
-                  {new Date(lead.createdAt).toLocaleString("fr-FR")}
-                </p>
+                <p>Chantier · {tradeName(lead.trade)}</p>
+                <p>Ville · {[lead.city, lead.postalCode].filter(Boolean).join(" ") || "Non renseignée"}</p>
+                <p>Nom · {name || "Non renseigné"}</p>
+                <p>Téléphone · {lead.contactPhone || "Non renseigné"}</p>
+                <p>E-mail · {lead.contactEmail || "Non renseigné"}</p>
+                <p>Date · {new Date(lead.createdAt).toLocaleString("fr-FR")}</p>
+                <p>Statut · {LEAD_STATUS[lead.status] ?? lead.status}</p>
+                <p>{notifiedLabel(lead.professionalsNotified)}</p>
               </div>
-            ))}
+              );
+            })}
           </article>
 
           <article className="quote-card">

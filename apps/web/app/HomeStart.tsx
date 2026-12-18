@@ -2,39 +2,26 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { SEO_CITIES, cityName } from "../config/seo";
+import { TRADES } from "../config/trades";
 
-const TRADES = [
-  { slug: "plombier", label: "Plomberie" },
-  { slug: "electricien", label: "Électricité" },
-  { slug: "renovation", label: "Rénovation" },
-  { slug: "peintre", label: "Peinture" },
-  { slug: "couvreur", label: "Toiture" },
-  { slug: "chauffagiste", label: "Chauffage" },
-  { slug: "menuisier", label: "Menuiserie" },
-  { slug: "macon", label: "Maçonnerie" },
-];
+function fold(value: string): string {
+  return value.trim().toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
 
-const CITIES = [
-  { slug: "paris", label: "Paris" },
-  { slug: "lyon", label: "Lyon" },
-  { slug: "marseille", label: "Marseille" },
-  { slug: "lille", label: "Lille" },
-  { slug: "bordeaux", label: "Bordeaux" },
-  { slug: "toulouse", label: "Toulouse" },
-  { slug: "nice", label: "Nice" },
-  { slug: "nantes", label: "Nantes" },
-  { slug: "strasbourg", label: "Strasbourg" },
-  { slug: "montpellier", label: "Montpellier" },
-  { slug: "rennes", label: "Rennes" },
-  { slug: "grenoble", label: "Grenoble" },
-  { slug: "dijon", label: "Dijon" },
-  { slug: "angers", label: "Angers" },
-];
+function knownCity(value: string): string | null {
+  const wanted = fold(value);
+  if (!wanted) return null;
+  for (const slug of SEO_CITIES) {
+    if (wanted === slug || wanted === fold(cityName(slug))) return slug;
+  }
+  return null;
+}
 
 export function HomeStart() {
   const router = useRouter();
-  const [trade, setTrade] = useState(TRADES[0].slug);
-  const [city, setCity] = useState(CITIES[0].slug);
+  const [trade, setTrade] = useState(TRADES[0]?.slug ?? "plombier");
+  const [city, setCity] = useState("");
 
   return (
     <form
@@ -42,7 +29,14 @@ export function HomeStart() {
       className="home-form"
       onSubmit={(event) => {
         event.preventDefault();
-        router.push(`/devis/${trade}/${city}`);
+        const place = city.trim();
+        if (!place) return;
+        const slug = knownCity(place);
+        if (slug) {
+          router.push(`/devis/${trade}/${slug}`);
+          return;
+        }
+        router.push(`/devis/${trade}?ville=${encodeURIComponent(place)}`);
       }}
     >
       <div>
@@ -57,13 +51,14 @@ export function HomeStart() {
       </div>
       <div>
         <label htmlFor="ville">Ville</label>
-        <select id="ville" value={city} onChange={(event) => setCity(event.target.value)}>
-          {CITIES.map((item) => (
-            <option key={item.slug} value={item.slug}>
-              {item.label}
-            </option>
-          ))}
-        </select>
+        <input
+          id="ville"
+          value={city}
+          onChange={(event) => setCity(event.target.value)}
+          placeholder="Votre ville"
+          autoComplete="address-level2"
+          required
+        />
       </div>
       <button className="home-btn" type="submit">
         Estimation gratuite

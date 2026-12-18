@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { customerCityLead, deMetier, requireAudience } from "../../config/audiences";
 import { SEO_CITIES, cityName } from "../../config/seo";
 import { TRADES, type TradeProfile } from "../../config/trades";
 import { SITE_NAME, SITE_URL } from "../../lib/site";
@@ -12,17 +13,21 @@ type Props = {
   trade: TradeProfile;
   cityLabel?: string;
   citySlug?: string;
+  prefillCity?: string;
 };
 
-export function QuoteView({ trade, cityLabel, citySlug }: Props) {
+export function QuoteView({ trade, cityLabel, citySlug, prefillCity }: Props) {
   const place = cityLabel || "votre ville";
+  const copy = requireAudience(trade);
   const title = cityLabel ? `Devis ${trade.label.toLowerCase()} à ${cityLabel}` : `Devis ${trade.label.toLowerCase()}`;
+  const lead = cityLabel ? customerCityLead(copy, cityLabel) : copy.seekerLead;
   const path = citySlug ? `/devis/${trade.slug}/${citySlug}` : `/devis/${trade.slug}`;
   const others = TRADES.filter((item) => item.slug !== trade.slug).slice(0, 6);
   const faq = [
-    { q: "C'est gratuit ?", a: "Oui. L'estimation est gratuite, et les devis aussi. Ils viennent de professionnels sélectionnés." },
-    { q: "Combien de devis ?", a: `Jusqu'à 5 devis gratuits, auprès de professionnels sélectionnés autour de ${place}.` },
-    { q: "L'estimation est-elle un devis ?", a: "Non. C'est une estimation gratuite, une fourchette. Seul l'artisan engage un prix." },
+    { q: "C'est gratuit ?", a: `Oui. L'estimation pour un ${trade.label.toLowerCase()} est gratuite, et les devis aussi. Ils viennent de professionnels sélectionnés.` },
+    { q: `Combien de devis ${trade.label.toLowerCase()} ?`, a: `Jusqu'à 5 devis gratuits, auprès de professionnels sélectionnés autour de ${place}.` },
+    { q: "L'estimation est-elle un devis ?", a: "Non. C'est une estimation gratuite, une fourchette. Seul le professionnel engage un prix." },
+    copy.faq,
   ];
 
   return (
@@ -45,6 +50,7 @@ export function QuoteView({ trade, cityLabel, citySlug }: Props) {
             url: `${SITE_URL}${path}`,
             areaServed: cityLabel || "France",
             provider: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+            description: lead,
             offers: { "@type": "Offer", price: "0", priceCurrency: "EUR", description: "Estimation gratuite, puis jusqu'à 5 devis gratuits" },
           },
           {
@@ -72,7 +78,8 @@ export function QuoteView({ trade, cityLabel, citySlug }: Props) {
             )}
           </p>
           <h1>{title}</h1>
-          <p>Une estimation gratuite de vos travaux{cityLabel ? ` à ${place}` : ""}, établie à partir de vos données. Ensuite, jusqu&apos;à 5 devis gratuits d&apos;artisans et de professionnels sélectionnés.</p>
+          <p>{lead}</p>
+          <p>{copy.seekerDetail}</p>
         </div>
       </section>
 
@@ -80,7 +87,7 @@ export function QuoteView({ trade, cityLabel, citySlug }: Props) {
         <DevisFormWithEstimate
           tradeLabel={trade.label}
           cityLabel={cityLabel ?? ""}
-          defaultCity={cityLabel ?? ""}
+          defaultCity={cityLabel || prefillCity || ""}
           workTypes={trade.workTypes}
           prices={trade.prices}
         />
@@ -124,6 +131,10 @@ export function QuoteView({ trade, cityLabel, citySlug }: Props) {
               <summary>{faq[2].q}</summary>
               <p>{faq[2].a}</p>
             </details>
+            <details>
+              <summary>{faq[3].q}</summary>
+              <p>{faq[3].a}</p>
+            </details>
           </section>
           <AdSlot />
         </aside>
@@ -139,6 +150,14 @@ export function QuoteView({ trade, cityLabel, citySlug }: Props) {
           </div>
         </section>
       )}
+
+      <section className="quote-wrap quote-others">
+        <h2>Vous exercez ce métier ?</h2>
+        <p>Les demandes {deMetier(trade.label)} se lisent depuis l&apos;espace des artisans et des entreprises. Vous choisissez les chantiers auxquels répondre.</p>
+        <div>
+          <Link href={`/pro/${trade.slug}`}>Recevoir des demandes {deMetier(trade.label)}</Link>
+        </div>
+      </section>
 
       <section className="quote-wrap quote-others">
         <h2>Autres métiers{cityLabel ? ` à ${cityLabel}` : ""}</h2>

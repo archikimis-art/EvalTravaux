@@ -120,25 +120,29 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {artisans.length > 0 && (
       <div className="home-band">
       <section className="home-section">
         <h2>Des professionnels sélectionnés</h2>
         <p className="sub">EvalTravaux choisit les artisans publiés. Le badge RGE, quand il est là, vient de l&apos;annuaire ADEME.</p>
-        {artisans.length === 0 ? (
-          <p className="artisan-empty">La vitrine est encore vide. Votre demande, non : l&apos;estimation se calcule déjà, et les devis viennent de professionnels sélectionnés.</p>
-        ) : (
-          <div className="artisan-grid">
-            {artisans.slice(0, 6).map((artisan) => (
-              <Link key={artisan.id} href={`/artisans/${artisan.id}`} className="artisan-card">
-                <strong>{artisan.companyName}</strong>
-                <span>{TRADE_PROFILES.find((item) => item.slug === artisan.trade)?.label ?? artisan.trade} · {artisan.city}</span>
-              </Link>
-            ))}
-          </div>
-        )}
+        <div className="artisan-grid">
+          {artisans.slice(0, 6).map((artisan) => (
+            <Link key={artisan.id} href={`/artisans/${artisan.id}`} className="artisan-card">
+              <strong>{artisan.companyName}</strong>
+              <span>{TRADE_PROFILES.find((item) => item.slug === artisan.trade)?.label ?? artisan.trade} · {artisan.city}</span>
+            </Link>
+          ))}
+        </div>
         <p className="sub"><Link href="/artisans">Voir les artisans</Link> · <Link href="/#demander">Estimation gratuite</Link></p>
       </section>
       </div>
+      )}
+
+      <section className="home-section">
+        <h2>Vous êtes artisan ou entreprise ?</h2>
+        <p className="sub">Les pages ci-dessus s&apos;adressent aux particuliers. De votre côté, vous lisez les demandes de votre métier et vous choisissez les chantiers.</p>
+        <p className="sub"><Link href="/pro">Recevoir des demandes de travaux</Link></p>
+      </section>
 
       <section className="home-section">
         <AdSlot />

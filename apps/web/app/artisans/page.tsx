@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AdSlot } from "../components/AdSlot";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 import { listHighlighted } from "../../lib/showcase";
-import { TRADES } from "../../config/trades";
+import { TRADES, getTrade } from "../../config/trades";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,10 @@ export default async function ArtisansPage({ searchParams }: { searchParams: { m
       <main className="home-section artisan-page">
         <h1>Professionnels sélectionnés</h1>
         <p className="sub">
-          EvalTravaux choisit les artisans publiés. Le badge RGE, quand il est là, vient de l&apos;annuaire ADEME.
+          Cette page s&apos;adresse aux particuliers : ce sont les professionnels publiés. Le badge RGE, quand il est là, vient de l&apos;annuaire ADEME.
+        </p>
+        <p className="sub">
+          Vous exercez un de ces métiers ? <Link href={getTrade(trade) ? `/pro/${trade}` : "/pro"}>Les demandes se lisent ici</Link>.
         </p>
         <AdSlot />
         <div className="artisan-filters">

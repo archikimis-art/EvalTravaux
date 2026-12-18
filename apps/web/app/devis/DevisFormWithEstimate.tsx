@@ -713,6 +713,10 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
             const observed = type === workType && estimate?.pricedAs === "observation" && estimate.rangeLow && estimate.rangeHigh
               ? `${estimate.rangeLow.toLocaleString("fr-FR")} € – ${estimate.rangeHigh.toLocaleString("fr-FR")} € HT${estimate.perUnit ? ` / ${estimate.perUnit}` : ""}`
               : null;
+            const published = price?.range.includes("€")
+              ? `${price.range}${pricesAreHt && !price.range.includes("HT") ? " HT" : ""}`
+              : null;
+            const amount = observed ?? published;
             return (
             <button
               key={type}
@@ -721,7 +725,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
               onClick={() => setWorkType(type)}
             >
               <strong>{type}</strong>
-              <span>{observed ?? price?.range}{!observed && pricesAreHt && price?.range.includes("€") && !price?.range.includes("HT") ? " HT" : ""}</span>
+              {amount ? <span>{amount}</span> : null}
             </button>
             );
           })}

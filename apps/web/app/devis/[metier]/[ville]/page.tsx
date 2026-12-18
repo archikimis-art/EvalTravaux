@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { customerDescription } from "../../../../config/audiences";
 import { SEO_CITIES, cityName, getDevisSlugs } from "../../../../config/seo";
 import { getTrade } from "../../../../config/trades";
-import { SITE_DESCRIPTION } from "../../../../lib/site";
 import { QuoteView } from "../../QuoteView";
 
 type Params = { params: Promise<{ metier: string; ville: string }> };
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!trade || !ville) return { title: "Demande de devis" };
   const city = cityName(ville);
   const title = `Devis ${trade.label.toLowerCase()} à ${city}`;
-  const description = `Estimation gratuite pour un ${trade.label.toLowerCase()} à ${city}. ${trade.short} ${SITE_DESCRIPTION}`;
+  const description = customerDescription(trade, city);
   const path = `/devis/${trade.slug}/${ville}`;
   return {
     title,

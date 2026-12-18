@@ -34,9 +34,12 @@ export function ObservedPrices({ slug, prices }: { slug: string; prices: PriceBa
     return () => controller.abort();
   }, [slug, prices]);
 
+  const priced = bands.filter((band) => band.range.includes("€"));
+  if (priced.length === 0) return null;
+
   return (
     <ul className="quote-prices">
-      {bands.map((band) => (
+      {priced.map((band) => (
         <li key={band.label}>
           <span>{band.label}</span>
           <strong>{band.range}</strong>
