@@ -34,8 +34,7 @@ export function SiteHeader({ audience = "client", ctaHref }: HeaderProps) {
           </div>
           {artisan ? (
             <Link className="home-btn home-cta" href={ctaHref ?? "/pro/inscription"}>
-              <span>Trouver des clients</span>
-              <small>Recevoir des demandes de devis</small>
+              <span>Recevoir des demandes de devis</span>
             </Link>
           ) : (
             <Link className="home-btn home-cta" href={ctaHref ?? "/#demander"}>
