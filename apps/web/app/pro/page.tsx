@@ -43,7 +43,7 @@ export default function ProHomePage() {
             Plomberie, toiture, façade, chauffage ou rénovation : chaque demande décrit un chantier. Vous la lisez, puis vous décidez d&apos;y répondre.
           </p>
           <p>
-            L&apos;inscription est ouverte. Les demandes restent gratuites tant que moins de {FREE_UNTIL_LISTED_ARTISANS} artisans sont publiés.
+            Recevoir ces demandes de devis est gratuit tant que moins de {FREE_UNTIL_LISTED_ARTISANS} artisans et professionnels sont publiés.
           </p>
           <Link className="home-btn" href="/pro/inscription">Créer mon espace</Link>
         </div>

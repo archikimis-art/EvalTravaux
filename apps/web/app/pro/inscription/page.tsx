@@ -253,7 +253,7 @@ export default function ProInscriptionPage() {
           <div className="pro-points">
             <div>
               <strong>Les demandes de votre métier</strong>
-              <p>Vous ne voyez que l&apos;activité choisie : plomberie, toiture, façade, chauffage ou une autre. L&apos;inscription est immédiate. Les demandes restent gratuites tant que moins de {FREE_UNTIL_LISTED_ARTISANS} artisans sont publiés.</p>
+              <p>Vous ne voyez que l&apos;activité choisie : plomberie, toiture, façade, chauffage ou une autre. L&apos;inscription est immédiate. Recevoir ces demandes de devis est gratuit tant que moins de {FREE_UNTIL_LISTED_ARTISANS} artisans et professionnels sont publiés.</p>
             </div>
             <div>
               <strong>Vous choisissez le chantier</strong>

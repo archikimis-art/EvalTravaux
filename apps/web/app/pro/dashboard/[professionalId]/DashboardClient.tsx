@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
+import { FREE_UNTIL_LISTED_ARTISANS } from "../../../../lib/monetization";
 import { ObservatoryForm } from "./ObservatoryForm";
 import { VitrineForm } from "./VitrineForm";
 
@@ -57,7 +58,7 @@ export function DashboardClient({ professionalId }: { professionalId: string }) 
   const [kbisValid, setKbisValid] = useState(false);
   const [freePhase, setFreePhase] = useState(true);
   const [listedArtisans, setListedArtisans] = useState(0);
-  const [freeUntil, setFreeUntil] = useState(200);
+  const [freeUntil, setFreeUntil] = useState(FREE_UNTIL_LISTED_ARTISANS);
   const [replies, setReplies] = useState<Record<string, string>>({});
   const [replyState, setReplyState] = useState<string>("");
 
@@ -100,7 +101,7 @@ export function DashboardClient({ professionalId }: { professionalId: string }) 
         if (!data) return;
         setFreePhase(Boolean(data.free));
         setListedArtisans(Number(data.listed) || 0);
-        setFreeUntil(Number(data.threshold) || 200);
+        setFreeUntil(Number(data.threshold) || FREE_UNTIL_LISTED_ARTISANS);
       })
       .catch(() => undefined);
   }, []);
