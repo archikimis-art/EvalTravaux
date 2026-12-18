@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { TRADES } from "../../../config/trades";
-import { FREE_UNTIL_LISTED_ARTISANS } from "../../../lib/monetization";
 import { SiteFooter, SiteHeader } from "../../components/SiteChrome";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -253,7 +252,7 @@ export default function ProInscriptionPage() {
           <div className="pro-points">
             <div>
               <strong>Les demandes de votre métier</strong>
-              <p>Vous ne voyez que l&apos;activité choisie : plomberie, toiture, façade, chauffage ou une autre. L&apos;inscription est immédiate. Recevoir ces demandes de devis est gratuit tant que moins de {FREE_UNTIL_LISTED_ARTISANS} artisans et professionnels sont publiés.</p>
+              <p>Vous ne voyez que l&apos;activité choisie : plomberie, toiture, façade, chauffage ou une autre. L&apos;inscription est immédiate. Offre de lancement : Recevoir des devis est gratuit pour les premiers inscrits tant que moins de 100 artisans et professionnels sont publiés.</p>
             </div>
             <div>
               <strong>Vous choisissez le chantier</strong>

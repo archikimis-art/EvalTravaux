@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getAudience } from "../../config/audiences";
 import { TRADES } from "../../config/trades";
 import { SITE_NAME, SITE_URL } from "../../lib/site";
-import { FREE_UNTIL_LISTED_ARTISANS } from "../../lib/monetization";
 import { JsonLd } from "../components/JsonLd";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome";
 
@@ -43,7 +42,7 @@ export default function ProHomePage() {
             Plomberie, toiture, façade, chauffage ou rénovation : chaque demande décrit un chantier. Vous la lisez, puis vous décidez d&apos;y répondre.
           </p>
           <p>
-            Recevoir ces demandes de devis est gratuit tant que moins de {FREE_UNTIL_LISTED_ARTISANS} artisans et professionnels sont publiés.
+            Offre de lancement : Recevoir des devis est gratuit pour les premiers inscrits tant que moins de 100 artisans et professionnels sont publiés.
           </p>
           <Link className="home-btn" href="/pro/inscription">Créer mon espace</Link>
         </div>
