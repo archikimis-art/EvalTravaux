@@ -41,7 +41,7 @@ async function ensurePublicCustomer() {
 /** Compte admin créé/mis à jour si ADMIN_EMAIL + ADMIN_PASSWORD sont définis. */
 async function ensureAdminUser() {
   const email = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const password = process.env.ADMIN_PASSWORD || "";
+  const password = (process.env.ADMIN_PASSWORD || "").trim();
   if (!email || !password) {
     console.log("ADMIN_EMAIL / ADMIN_PASSWORD non définis : aucun compte admin créé par le seed.");
     return;

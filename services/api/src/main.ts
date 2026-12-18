@@ -1,8 +1,10 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
+import { ensureAdminFromEnv } from "./ensure-admin";
 import { AppModule } from "./modules/app.module";
 
 async function bootstrap() {
+  await ensureAdminFromEnv();
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix("api");
   const fromEnv = (process.env.CORS_ORIGIN || "http://localhost:3000")
