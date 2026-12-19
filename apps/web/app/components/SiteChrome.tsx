@@ -28,18 +28,18 @@ export function SiteHeader({ audience = "client", ctaHref }: HeaderProps) {
             <Link className="home-link" href="/login">
               Connexion
             </Link>
-            <Link className="home-nav-muted" href="/pro">
+            <Link className="home-nav-muted" href="/acces-pro">
               Accès Pro
             </Link>
           </div>
           {artisan ? (
-            <Link className="home-btn home-cta" href={ctaHref ?? "/pro/inscription"}>
+            <Link className="home-btn home-cta" href={ctaHref ?? "/acces-pro"}>
               <span>Recevoir des demandes de devis</span>
             </Link>
           ) : (
             <Link className="home-btn home-cta" href={ctaHref ?? "/#demander"}>
               <span>Estimation gratuite</span>
-              <small>Jusqu&apos;à 5 devis gratuits</small>
+              <small>Sans compte</small>
             </Link>
           )}
         </nav>
@@ -57,7 +57,7 @@ export function SiteFooter() {
         </strong>
         <nav>
           <Link href="/artisans">Artisans sélectionnés</Link>
-          <Link href="/pro">Accès Pro</Link>
+          <Link href="/acces-pro">Accès Pro</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/cgu">CGU</Link>

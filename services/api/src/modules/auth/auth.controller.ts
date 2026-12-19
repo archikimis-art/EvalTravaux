@@ -11,6 +11,15 @@ class RegisterDto implements RegisterInput {
   city?: string;
   firstName?: string;
   lastName?: string;
+  siret?: string;
+  phone?: string;
+  website?: string;
+  extraTrades?: string[];
+  interventionZones?: string;
+  rgeDeclared?: boolean;
+  rgeNumber?: string;
+  rgpdConsent?: boolean;
+  companyWebsite?: string;
 }
 
 class LoginDto implements LoginInput {

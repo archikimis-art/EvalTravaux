@@ -42,7 +42,7 @@ export default async function ArtisansPage({ searchParams }: { searchParams: { m
           ))}
         </div>
         {artisans.length === 0 && (
-          <p className="artisan-empty">Aucun professionnel publié pour ce filtre.</p>
+          <p className="artisan-empty">Les premiers professionnels validés apparaîtront ici. Votre demande de devis, elle, peut déjà être enregistrée : nous sélectionnons un professionnel disponible dans votre secteur.</p>
         )}
         <div className="artisan-grid">
           {artisans.map((artisan) => (

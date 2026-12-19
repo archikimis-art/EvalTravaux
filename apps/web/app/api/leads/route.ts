@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isEmail, isPostalCode, normalizeFrPhone } from "../../../lib/intake";
 
 type CreateLeadBody = {
   description?: string;
@@ -13,6 +14,11 @@ type CreateLeadBody = {
   phone?: string;
   postalCode?: string;
   street?: string;
+  rgpdConsent?: boolean;
+  website?: string;
+  questionnaire?: Record<string, unknown>;
+  estimateMin?: number;
+  estimateMax?: number;
 };
 
 function clean(value: unknown, max: number): string {
@@ -46,13 +52,20 @@ function inferLeadSize(budget?: string) {
 export async function POST(request: NextRequest) {
   const body: CreateLeadBody = await request.json().catch(() => ({}));
 
+  if (clean(body.website, 200)) {
+    return NextResponse.json({
+      leadId: null,
+      trackingNumber: "EVT-IGNORE",
+      hasProfessional: false,
+    });
+  }
+
   const firstName = clean(body.firstName, 80);
   const lastName = clean(body.lastName, 80);
-  const email = clean(body.email, 160);
-  const phone = clean(body.phone, 20);
+  const email = clean(body.email, 160).toLowerCase();
+  const phone = normalizeFrPhone(clean(body.phone, 30));
   const postalCode = clean(body.postalCode, 5);
   const street = clean(body.street, 160);
-  const phoneDigits = phone.replace(/\D/g, "");
 
   if (!body.trade || !body.city || !body.description) {
     return NextResponse.json(
@@ -63,14 +76,17 @@ export async function POST(request: NextRequest) {
   if (firstName.length < 2 || lastName.length < 2) {
     return NextResponse.json({ message: "Indiquez votre prénom et votre nom." }, { status: 400 });
   }
-  if (!/^\d{5}$/.test(postalCode)) {
+  if (!isPostalCode(postalCode)) {
     return NextResponse.json({ message: "Le code postal doit comporter 5 chiffres." }, { status: 400 });
   }
-  if (!email.includes("@")) {
-    return NextResponse.json({ message: "Indiquez une adresse e-mail." }, { status: 400 });
+  if (!isEmail(email)) {
+    return NextResponse.json({ message: "Indiquez une adresse e-mail valide." }, { status: 400 });
   }
-  if (phoneDigits.length < 10) {
-    return NextResponse.json({ message: "Indiquez un numéro de téléphone à 10 chiffres." }, { status: 400 });
+  if (!phone) {
+    return NextResponse.json({ message: "Indiquez un numéro de téléphone français à 10 chiffres." }, { status: 400 });
+  }
+  if (body.rgpdConsent !== true) {
+    return NextResponse.json({ message: "Cochez le consentement pour envoyer la demande." }, { status: 400 });
   }
 
   if (!PUBLIC_CUSTOMER_ID) {
@@ -108,6 +124,10 @@ export async function POST(request: NextRequest) {
     budgetMin,
     budgetMax,
     size,
+    questionnaire: body.questionnaire ?? undefined,
+    estimateMin: Number.isFinite(body.estimateMin) ? body.estimateMin : undefined,
+    estimateMax: Number.isFinite(body.estimateMax) ? body.estimateMax : undefined,
+    rgpdConsent: true,
   };
 
   try {
@@ -126,7 +146,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ leadId: data.leadId ?? null });
+    return NextResponse.json({
+      leadId: data.leadId ?? null,
+      trackingNumber: data.trackingNumber ?? null,
+      hasProfessional: Boolean(data.hasProfessional),
+    });
   } catch {
     return NextResponse.json(
       { message: "Impossible de contacter l’API EvalTravaux." },
@@ -134,4 +158,3 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-

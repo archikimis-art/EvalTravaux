@@ -73,7 +73,7 @@ export default function LoginPage() {
           </button>
         </form>
         <p className="auth-note">
-          Pas encore d&apos;espace artisan ? <Link href="/pro/inscription">Créer un compte</Link>
+          Pas encore d&apos;espace artisan ? <Link href="/acces-pro">Créer un compte</Link>
         </p>
       </main>
       <SiteFooter />

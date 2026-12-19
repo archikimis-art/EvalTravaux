@@ -44,13 +44,12 @@ export default async function HomePage() {
             <p className="home-kicker">Pour vos travaux</p>
             <h1>Évaluez vos travaux et obtenez des devis gratuits.</h1>
             <p className="lead">
-              Une estimation gratuite de vos travaux, établie à partir de vos données. Ensuite, jusqu&apos;à 5 devis gratuits d&apos;artisans et de professionnels sélectionnés.
+              Estimez vos travaux sans compte. Votre téléphone n&apos;est transmis qu&apos;à un professionnel retenu pour votre chantier.
             </p>
             <HomeStart />
             <ul className="home-pills">
-              <li>Estimation gratuite</li>
-              <li>Jusqu&apos;à 5 devis gratuits</li>
               <li>Sans compte</li>
+              <li>Téléphone protégé</li>
               <li>Rien n&apos;est signé ici</li>
             </ul>
           </div>
@@ -138,10 +137,10 @@ export default async function HomePage() {
       </div>
       )}
 
-      <section className="home-section">
-        <h2>Vous êtes artisan ou entreprise ?</h2>
-        <p className="sub">Les pages ci-dessus s&apos;adressent aux particuliers. De votre côté, vous lisez les demandes de votre métier et vous choisissez les chantiers.</p>
-        <p className="sub"><Link href="/pro">Recevoir des demandes de travaux</Link></p>
+      <section className="home-section home-pro-cta">
+        <h2>Vous êtes artisan ? Rejoignez les premiers pros sélectionnés</h2>
+        <p className="sub">La version bêta recrute des entreprises du bâtiment. Vous lisez les demandes de votre métier, puis vous choisissez d&apos;y répondre.</p>
+        <p className="sub"><Link className="home-btn" href="/acces-pro">Ouvrir l&apos;accès Pro</Link></p>
       </section>
 
       <section className="home-section">

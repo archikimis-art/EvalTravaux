@@ -33,7 +33,7 @@ export default function ProHomePage() {
           },
         ],
       }} />
-      <SiteHeader audience="artisan" ctaHref="/pro/inscription" />
+      <SiteHeader audience="artisan" ctaHref="/acces-pro" />
       <section className="quote-hero">
         <div className="quote-wrap">
           <p className="home-kicker">Pour les artisans et les entreprises</p>
@@ -44,7 +44,7 @@ export default function ProHomePage() {
           <p>
             Offre de lancement : Recevoir des devis est gratuit pour les premiers inscrits tant que moins de 100 artisans et professionnels sont publiés.
           </p>
-          <Link className="home-btn" href="/pro/inscription">Créer mon espace</Link>
+          <Link className="home-btn" href="/acces-pro">Créer mon espace</Link>
         </div>
       </section>
 

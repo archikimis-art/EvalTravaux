@@ -20,6 +20,7 @@ type Summary = {
   companyName?: string;
   trade?: string;
   city?: string;
+  validationStatus?: string;
 };
 
 type LeadItem = {
@@ -214,6 +215,12 @@ export function DashboardClient({ professionalId }: { professionalId: string }) 
           <div>
             <h1>Espace artisan</h1>
             <p>{company || "Vos demandes, vos crédits, votre note."}</p>
+            {summary?.validationStatus === "PENDING" && (
+              <p>Votre dossier est en attente de validation. La vitrine publique s&apos;ouvre après examen.</p>
+            )}
+            {summary?.validationStatus === "REJECTED" && (
+              <p>Votre dossier n&apos;a pas été retenu. Écrivez à contact@evaltravaux.fr pour en parler.</p>
+            )}
           </div>
           <button className="quote-secondary" type="button" onClick={handleLogout}>Déconnexion</button>
         </header>
