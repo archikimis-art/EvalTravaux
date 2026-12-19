@@ -7,8 +7,8 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/pro/inscription" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/pro/inscription" },
+  alternates: { canonical: "/acces-pro" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/acces-pro" },
 };
 
 export default function ProInscriptionLayout({ children }: { children: React.ReactNode }) {

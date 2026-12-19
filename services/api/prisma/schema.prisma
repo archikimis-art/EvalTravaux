@@ -34,6 +34,15 @@ model Professional {
   averageRating   Float?   @default(0)
   ratingCount     Int      @default(0)
   documentsValid  Boolean  @default(false)
+  siret           String?
+  phone           String?
+  website         String?
+  extraTrades     String[] @default([])
+  interventionZones String?
+  rgeDeclared     Boolean  @default(false)
+  rgeNumber       String?
+  validationStatus ProfessionalValidation @default(PENDING)
+  rgpdConsentAt   DateTime?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -84,6 +93,11 @@ model Lead {
   budgetMax       Int?
   size            LeadSize         // small / medium / large
   status          LeadStatus       @default(NEW)
+  trackingNumber  String?          @unique
+  questionnaire   Json?
+  estimateMin     Int?
+  estimateMax     Int?
+  rgpdConsentAt   DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -269,10 +283,17 @@ enum LeadSize {
 
 enum LeadStatus {
   NEW
+  QUALIFIED
   ASSIGNED
   IN_PROGRESS
   COMPLETED
   CLOSED
+}
+
+enum ProfessionalValidation {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 enum ProfessionalDocumentType {

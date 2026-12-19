@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PriceBand } from "../../config/trades";
+import { isEmail, normalizeFrPhone } from "../../lib/intake";
 import { billText, billTotals, buildBill, type BillLine } from "../../lib/workBreakdown";
 
 export type EstimateLine = { label: string; amount: number };
@@ -425,11 +426,14 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [rgpdConsent, setRgpdConsent] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const [estimate, setEstimate] = useState<EstimateResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const [trackingNumber, setTrackingNumber] = useState<string | null>(null);
   const [vatChoice, setVatChoice] = useState<10 | 20 | null>(null);
   const estimateToken = useRef(0);
   const budgetTouched = useRef(false);
@@ -611,8 +615,16 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
         setSubmitError("Le code postal doit comporter 5 chiffres.");
         return;
       }
-      if (phone.replace(/\D/g, "").length < 10) {
-        setSubmitError("Indiquez un numéro de téléphone à 10 chiffres.");
+      if (!isEmail(email)) {
+        setSubmitError("Indiquez une adresse e-mail valide.");
+        return;
+      }
+      if (!normalizeFrPhone(phone)) {
+        setSubmitError("Indiquez un numéro de téléphone français à 10 chiffres.");
+        return;
+      }
+      if (!rgpdConsent) {
+        setSubmitError("Cochez le consentement pour envoyer la demande.");
         return;
       }
       setSubmitting(true);
@@ -644,11 +656,30 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
             phone,
             postalCode,
             street,
+            rgpdConsent: true,
+            website: honeypot,
+            estimateMin: estimate?.rangeLow,
+            estimateMax: estimate?.rangeHigh,
+            questionnaire: {
+              workType,
+              detailChoice,
+              accessChoice,
+              surface,
+              numberOfRooms,
+              when,
+              budget,
+              description: description.trim(),
+            },
           }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.message || "La demande n'a pas pu être enregistrée.");
-        setSubmitSuccess("Votre demande est enregistrée. Les artisans intéressés pourront vous écrire.");
+        setTrackingNumber(data.trackingNumber || null);
+        setSubmitSuccess(
+          data.hasProfessional
+            ? "Votre demande est enregistrée. Un professionnel sélectionné pourra vous recontacter. Votre téléphone n'est pas diffusé au hasard."
+            : "Demande bien enregistrée : nous sélectionnons un professionnel disponible dans votre secteur.",
+        );
       } catch (error) {
         setSubmitError(error instanceof Error ? error.message : "Envoi impossible pour le moment.");
       } finally {
@@ -849,6 +880,14 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
             En envoyant cette demande, vous acceptez que vos coordonnées soient transmises aux professionnels sélectionnés pour vous répondre. Détail :{" "}
             <a href="/politique-confidentialite">politique de confidentialité</a>.
           </p>
+          <label className="span-2 consent-line">
+            <input type="checkbox" checked={rgpdConsent} onChange={(event) => setRgpdConsent(event.target.checked)} />
+            <span>J&apos;accepte que mes données soient traitées pour cette demande de devis.</span>
+          </label>
+          <label className="hp-field" aria-hidden="true">
+            Site web
+            <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
+          </label>
           <WorkBill lines={bill} />
         </div>
       )}
@@ -920,9 +959,20 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
         </div>
       )}
 
-      {submitError && <p className="quote-error">{submitError}</p>}
-      {submitSuccess && <p className="quote-success">{submitSuccess}</p>}
+      {submitSuccess && (
+        <div className="quote-success quote-confirm">
+          <p>{submitSuccess}</p>
+          {trackingNumber && (
+            <p>
+              Numéro de suivi : <strong>{trackingNumber}</strong>
+            </p>
+          )}
+        </div>
+      )}
 
+      {submitError && <p className="quote-error">{submitError}</p>}
+
+      {!submitSuccess && (
       <div className="quote-actions">
         {step > 0 && (
           <button className="quote-secondary" type="button" onClick={() => setStep((current) => current - 1)}>
@@ -939,6 +989,7 @@ export function DevisFormWithEstimate({ tradeLabel, cityLabel, defaultCity, work
           </button>
         )}
       </div>
+      )}
     </form>
   );
 }

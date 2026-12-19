@@ -56,6 +56,7 @@ export type ArtisanRecord = {
   works: WorkInput[];
   qualifications: QualificationInput[];
   rge: { checkedAt: string; available: boolean; items: RgeItem[] };
+  adminApproved?: boolean;
   updatedAt: string;
 };
 
@@ -182,6 +183,7 @@ export function normalizeRecord(input: Partial<ArtisanRecord> & { id: string }, 
     works,
     qualifications,
     rge: previous?.rge ?? { checkedAt: "", available: false, items: [] },
+    adminApproved: input.adminApproved ?? previous?.adminApproved ?? false,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -245,6 +247,9 @@ export function listedReasons(record: ArtisanRecord, now = Date.now()): string[]
 }
 
 export function isListed(record: ArtisanRecord, now = Date.now()): boolean {
+  if (record.adminApproved && record.companyName.length > 1 && record.city.length > 1 && record.trade.length > 1) {
+    return true;
+  }
   return currentInsurances(record, now).length > 0 && Boolean(currentKbis(record, now)) && Boolean(record.website || record.works.length > 0) && record.companyName.length > 1 && record.city.length > 1;
 }
 
@@ -353,7 +358,12 @@ export async function lookupRge(siret: string): Promise<{ available: boolean; it
 
 export async function saveRecord(record: ArtisanRecord): Promise<ArtisanRecord> {
   const rge = record.siret ? await lookupRge(record.siret) : { available: true, items: [] };
-  const next = { ...record, rge: { ...rge, checkedAt: new Date().toISOString() }, updatedAt: new Date().toISOString() };
+  const next = {
+    ...record,
+    adminApproved: Boolean(record.adminApproved),
+    rge: { ...rge, checkedAt: new Date().toISOString() },
+    updatedAt: new Date().toISOString(),
+  };
   const all = await readAll();
   const index = all.findIndex((item) => item.id === next.id);
   if (index >= 0) all[index] = next;

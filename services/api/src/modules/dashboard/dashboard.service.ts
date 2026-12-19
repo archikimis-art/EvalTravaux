@@ -48,6 +48,7 @@ export class DashboardService {
       averageRating: professional?.averageRating ?? 0,
       ratingCount: professional?.ratingCount ?? 0,
       creditsUsedTotal,
+      validationStatus: professional?.validationStatus ?? "PENDING",
     };
   }
 

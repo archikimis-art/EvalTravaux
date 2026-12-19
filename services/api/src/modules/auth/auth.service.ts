@@ -3,6 +3,14 @@ import { UserRole } from "@prisma/client";
 import * as bcrypt from "bcrypt";
 import { PrismaService } from "../../prisma/prisma.service";
 import { JwtService } from "@nestjs/jwt";
+import { EmailService } from "../email/email.service";
+import {
+  cleanText,
+  honeypotFilled,
+  isEmail,
+  normalizeFrPhone,
+  normalizeSiret,
+} from "../intake/validation";
 
 const SALT_ROUNDS = 10;
 
@@ -18,6 +26,15 @@ export type RegisterInput = {
   city?: string;
   firstName?: string;
   lastName?: string;
+  siret?: string;
+  phone?: string;
+  website?: string;
+  extraTrades?: string[];
+  interventionZones?: string;
+  rgeDeclared?: boolean;
+  rgeNumber?: string;
+  rgpdConsent?: boolean;
+  companyWebsite?: string;
 };
 
 export type LoginInput = { email: string; password: string };
@@ -35,6 +52,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly emailService: EmailService,
   ) {}
 
   async register(input: RegisterInput) {
@@ -53,11 +71,27 @@ export class AuthService {
     const email = input.email.toLowerCase();
 
     if (input.role === "PROFESSIONAL") {
-      if (!input.companyName || !input.trade || !input.city) {
-        throw new BadRequestException(
-          "companyName, trade et city sont requis pour un compte professionnel.",
-        );
+      if (honeypotFilled(input.companyWebsite)) {
+        throw new BadRequestException("Inscription impossible.");
       }
+      const companyName = cleanText(input.companyName, 120);
+      const trade = cleanText(input.trade, 40);
+      const city = cleanText(input.city, 80);
+      const siret = normalizeSiret(cleanText(input.siret, 20));
+      const phone = normalizeFrPhone(cleanText(input.phone, 30));
+      if (!companyName || !trade || !city) {
+        throw new BadRequestException("Raison sociale, métier et zone sont obligatoires.");
+      }
+      if (!isEmail(email)) throw new BadRequestException("Indiquez une adresse e-mail valide.");
+      if (!siret) throw new BadRequestException("Le SIRET doit comporter 14 chiffres valides.");
+      if (!phone) throw new BadRequestException("Indiquez un numéro de téléphone français.");
+      if (input.rgpdConsent !== true) {
+        throw new BadRequestException("Le consentement CGU / RGPD est obligatoire.");
+      }
+      const extraTrades = Array.isArray(input.extraTrades)
+        ? input.extraTrades.map((item) => cleanText(item, 40)).filter(Boolean).slice(0, 8)
+        : [];
+      const website = cleanText(input.website, 200);
       const user = await this.prisma.user.create({
         data: {
           email,
@@ -65,9 +99,18 @@ export class AuthService {
           role: "PROFESSIONAL",
           professional: {
             create: {
-              companyName: input.companyName,
-              trade: input.trade,
-              city: input.city,
+              companyName,
+              trade,
+              city,
+              siret,
+              phone,
+              website: website || undefined,
+              extraTrades,
+              interventionZones: cleanText(input.interventionZones, 240) || city,
+              rgeDeclared: Boolean(input.rgeDeclared),
+              rgeNumber: cleanText(input.rgeNumber, 40) || undefined,
+              validationStatus: "PENDING",
+              rgpdConsentAt: new Date(),
               credits: {
                 create: { balance: FREE_WELCOME_CREDITS },
               },
@@ -76,6 +119,17 @@ export class AuthService {
         },
         include: { professional: { include: { credits: true } } },
       });
+      try {
+        await this.emailService.sendProfessionalRegistrationEmails({
+          email,
+          companyName,
+          trade,
+          city,
+          siret,
+        });
+      } catch (error) {
+        console.error("[Email] inscription pro", error);
+      }
       const payload: JwtPayload = {
         sub: user.id,
         email: user.email,
@@ -86,6 +140,7 @@ export class AuthService {
         access_token: this.jwtService.sign(payload),
         user: { id: user.id, email: user.email, role: user.role },
         professionalId: user.professional!.id,
+        validationStatus: "PENDING",
       };
     }
 

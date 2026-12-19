@@ -47,6 +47,7 @@ export class EmailService {
   /** Alerte opérateur à chaque demande de devis (démarrage / supervision). */
   async sendNewLeadAdminAlert(lead: {
     id: string;
+    trackingNumber?: string | null;
     title: string;
     trade: string;
     city: string;
@@ -57,6 +58,8 @@ export class EmailService {
     contactPhone?: string | null;
     budgetMin?: number | null;
     budgetMax?: number | null;
+    estimateMin?: number | null;
+    estimateMax?: number | null;
     prosNotified: number;
   }): Promise<void> {
     const to = (process.env.ADMIN_NOTIFY_EMAIL || process.env.ADMIN_EMAIL || "").trim();
@@ -72,11 +75,17 @@ export class EmailService {
       lead.budgetMin != null || lead.budgetMax != null
         ? `${lead.budgetMin ?? "?"} – ${lead.budgetMax ?? "?"} €`
         : "non renseigné";
+    const estimate =
+      lead.estimateMin != null || lead.estimateMax != null
+        ? `${lead.estimateMin ?? "?"} – ${lead.estimateMax ?? "?"} €`
+        : "non renseignée";
     const place = [lead.city, lead.postalCode].filter(Boolean).join(" ");
-    const subject = `[EvalTravaux] Nouvelle demande de devis – ${lead.trade} · ${place || lead.city}`;
+    const suivi = lead.trackingNumber || lead.id;
+    const subject = `[EvalTravaux] Nouvelle demande ${suivi} – ${lead.trade} · ${place || lead.city}`;
     const text = [
       "Nouvelle demande de devis sur EvalTravaux.",
-      `Réf. : ${lead.id}`,
+      `Suivi : ${suivi}`,
+      `Réf. interne : ${lead.id}`,
       `Titre : ${lead.title}`,
       `Métier : ${lead.trade}`,
       `Lieu : ${place || lead.city}`,
@@ -84,13 +93,15 @@ export class EmailService {
       `E-mail : ${lead.contactEmail || "—"}`,
       `Téléphone : ${lead.contactPhone || "—"}`,
       `Budget : ${budget}`,
+      `Estimation : ${estimate}`,
       `Pros notifiés : ${lead.prosNotified}`,
       "",
       "Espace admin : /admin",
     ].join("\n");
     const html = `<p><strong>Nouvelle demande de devis</strong> sur EvalTravaux.</p>
 <ul>
-<li>Réf. : ${lead.id}</li>
+<li>Suivi : ${suivi}</li>
+<li>Réf. interne : ${lead.id}</li>
 <li>Titre : ${lead.title}</li>
 <li>Métier : ${lead.trade}</li>
 <li>Lieu : ${place || lead.city}</li>
@@ -98,10 +109,82 @@ export class EmailService {
 <li>E-mail : ${lead.contactEmail || "—"}</li>
 <li>Téléphone : ${lead.contactPhone || "—"}</li>
 <li>Budget : ${budget}</li>
+<li>Estimation : ${estimate}</li>
 <li>Pros notifiés : ${lead.prosNotified}</li>
 </ul>
 <p>Espace admin : <code>/admin</code></p>`;
     await this.send(to, subject, text, html);
+  }
+
+  async sendLeadConfirmationToCustomer(input: {
+    to: string;
+    firstName: string;
+    trackingNumber: string;
+    trade: string;
+    city: string;
+    hasProfessional: boolean;
+  }): Promise<void> {
+    const follow = input.hasProfessional
+      ? "Un professionnel de votre secteur pourra vous recontacter. Votre téléphone n'est pas diffusé au hasard."
+      : "Demande bien enregistrée : nous sélectionnons un professionnel disponible dans votre secteur.";
+    const subject = `Votre demande EvalTravaux ${input.trackingNumber}`;
+    const text = [
+      `Bonjour ${input.firstName},`,
+      "",
+      "Votre demande de devis est enregistrée.",
+      `Numéro de suivi : ${input.trackingNumber}`,
+      `Métier : ${input.trade}`,
+      `Ville : ${input.city}`,
+      "",
+      follow,
+      "",
+      "L'estimation affichée sur le site n'est pas un devis.",
+      "EvalTravaux",
+    ].join("\n");
+    const html = `<p>Bonjour ${input.firstName},</p>
+<p>Votre demande de devis est enregistrée.</p>
+<p><strong>Numéro de suivi : ${input.trackingNumber}</strong></p>
+<p>Métier : ${input.trade}<br/>Ville : ${input.city}</p>
+<p>${follow}</p>
+<p>L'estimation affichée sur le site n'est pas un devis.</p>`;
+    await this.send(input.to, subject, text, html);
+  }
+
+  async sendProfessionalRegistrationEmails(input: {
+    email: string;
+    companyName: string;
+    trade: string;
+    city: string;
+    siret?: string | null;
+  }): Promise<void> {
+    const subject = "Inscription EvalTravaux reçue";
+    const text = [
+      `Bonjour,`,
+      "",
+      `Nous avons bien reçu l'inscription de ${input.companyName}.`,
+      "Votre dossier est en attente de validation. Vous pourrez apparaître sur la vitrine après examen.",
+      "",
+      "EvalTravaux",
+    ].join("\n");
+    await this.send(input.email, subject, text);
+
+    const adminTo = (process.env.ADMIN_NOTIFY_EMAIL || process.env.ADMIN_EMAIL || "").trim();
+    if (!adminTo) {
+      console.log("[Email] pas d'adresse admin pour l'alerte inscription pro");
+      return;
+    }
+    const adminSubject = `[EvalTravaux] Nouvelle inscription pro – ${input.companyName}`;
+    const adminText = [
+      "Nouvelle inscription professionnelle en attente de validation.",
+      `Entreprise : ${input.companyName}`,
+      `Métier : ${input.trade}`,
+      `Ville : ${input.city}`,
+      `SIRET : ${input.siret || "—"}`,
+      `E-mail : ${input.email}`,
+      "",
+      "Espace admin : /admin",
+    ].join("\n");
+    await this.send(adminTo, adminSubject, adminText);
   }
 
   async sendLeadPurchased(

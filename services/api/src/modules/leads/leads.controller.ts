@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post } from "@nestjs/common";
-import { LeadSize } from "@prisma/client";
+import { LeadSize, Prisma } from "@prisma/client";
 import { LeadsService } from "./leads.service";
 
 class CreateLeadDto {
@@ -18,6 +18,11 @@ class CreateLeadDto {
   budgetMin?: number;
   budgetMax?: number;
   size!: LeadSize;
+  questionnaire?: Prisma.InputJsonValue;
+  estimateMin?: number;
+  estimateMax?: number;
+  rgpdConsent?: boolean;
+  website?: string;
 }
 
 @Controller("leads")
@@ -27,7 +32,11 @@ export class LeadsController {
   @Post()
   async createLead(@Body() body: CreateLeadDto) {
     const lead = await this.leadsService.createLead(body);
-    return { leadId: lead.id };
+    return {
+      leadId: lead.id,
+      trackingNumber: lead.trackingNumber,
+      hasProfessional: lead.hasProfessional,
+    };
   }
 
   @Post(":id/distribute")
@@ -41,4 +50,3 @@ export class LeadsController {
     return this.leadsService.getLeadWithProfessionals(id);
   }
 }
-

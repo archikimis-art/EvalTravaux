@@ -47,7 +47,7 @@ export function ProTradeView({ trade, copy }: Props) {
           <h1>{copy.proTitle}</h1>
           <p>{copy.proLead}</p>
           <p>{copy.proDetail}</p>
-          <Link className="home-btn" href={`/pro/inscription?activite=${trade.slug}`}>Créer mon espace {trade.label.toLowerCase()}</Link>
+          <Link className="home-btn" href={`/acces-pro?activite=${trade.slug}`}>Créer mon espace {trade.label.toLowerCase()}</Link>
         </div>
       </section>
 
